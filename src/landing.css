@@ -1,136 +1,3 @@
-.marketing,
-.onboarding {
-  background: #fff;
-  color: #122d25;
-  --radius: 13px;
-  --brand: #115b48;
-  --on: #fff;
-  min-height: 100dvh;
-  letter-spacing: -0.01em;
-}
-.marketingNav,
-.wordmark,
-.navItems,
-.intro,
-.intro .row,
-.eyebrow,
-.sampleTabs,
-.sampleRail > div,
-.sampleBtn,
-.miniSchedule .row,
-.marketing footer,
-.answers summary,
-.stepHead,
-.stepHead > div,
-.previewHint {
-  display: flex;
-  align-items: center;
-}
-.marketingNav,
-.marketing footer {
-  max-width: 1240px;
-  padding: 0 42px;
-  height: 82px;
-  margin: auto;
-  justify-content: space-between;
-  font-weight: 550;
-  font-size: 15px;
-}
-.wordmark {
-  gap: 9px;
-  font-weight: 750;
-  letter-spacing: -0.055em;
-  font-size: 27px;
-  width: fit-content;
-}
-.navItems {
-  gap: 34px;
-  color: #456056;
-  margin-left: 8%;
-}
-.marketingNav > .row {
-  gap: 24px;
-}
-.marketing .primary,
-.marketing .button,
-.onboarding form button {
-  padding: 13px 21px;
-  line-height: 20px;
-  font-size: 15px;
-}
-.marketingNav .primary {
-  padding: 10px 16px;
-  font-size: 14px;
-}
-.marketing .primary,
-.marketing .button {
-  border-radius: 10px;
-}
-.marketing .button:hover {
-  color: var(--brand);
-}
-.intro {
-  padding: clamp(44px, 6.1vh, 85px) 24px 45px;
-  flex-direction: column;
-  text-align: center;
-}
-.eyebrow {
-  border: 1px solid #d7e7dd;
-  border-radius: 50px;
-  padding: 7px 13px;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 550;
-  background: #f5fbf6;
-  color: #225f4b;
-}
-.eyebrow i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #35936b;
-}
-.intro h1 {
-  font-size: clamp(48px, 6.45vw, 93px);
-  letter-spacing: -0.075em;
-  line-height: 1.02;
-  margin: 23px 0;
-  font-weight: 600;
-}
-.intro h1 em {
-  font-family: Georgia, serif;
-  font-weight: 400;
-  color: #16634d;
-  letter-spacing: -0.062em;
-}
-.intro p {
-  font-size: clamp(17px, 1.4vw, 21px);
-  max-width: 540px;
-  line-height: 1.5;
-  letter-spacing: -0.017em;
-  color: #54635d;
-  text-wrap: balance;
-}
-.intro .row {
-  gap: 12px;
-  margin-top: 27px;
-}
-.intro .button svg {
-  width: 15px;
-  fill: currentColor;
-}
-.showcase {
-  width: min(1190px, 92%);
-  margin: auto;
-  background:
-    radial-gradient(ellipse at 8% 18%, #e0edc6, transparent 50%),
-    radial-gradient(ellipse at 78% 127%, #7db9ab, transparent 62%),
-    linear-gradient(146deg, #c4e2ca, #d6e8e1 58%, #bed7cb);
-  border-radius: 26px;
-  overflow: hidden;
-  padding: 26px 6% 0;
-  position: relative;
-}
 .sampleTabs {
   justify-content: center;
   gap: 6px;
@@ -168,7 +35,7 @@
   position: relative;
 }
 .showcase .productSample {
-  margin-bottom: -12px;
+  margin-bottom: 0;
 }
 .sampleRail {
   padding: 23px 14px;
@@ -281,33 +148,6 @@
   border-radius: 6px;
   margin-left: 12px;
 }
-.marketing section {
-  width: min(1050px, 88%);
-  margin: 110px auto;
-}
-.marketing h2 {
-  font-size: clamp(30px, 3.5vw, 48px);
-  letter-spacing: -0.055em;
-  font-weight: 600;
-}
-.story > div {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5%;
-  margin-top: 48px;
-}
-.story article svg {
-  width: 30px;
-  height: 30px;
-  color: var(--brand);
-}
-.story h3 {
-  font-size: 22px;
-  margin: 18px 0 10px;
-}
-.marketing section p {
-  font-size: 16px;
-}
 .answers {
   display: grid;
   grid-template-columns: 42% 1fr;
@@ -369,7 +209,7 @@
   font-size: 14px;
 }
 .previewCol {
-  background: linear-gradient(155deg, var(--wash), #fbfcfa 130%);
+  background: var(--wash);
   display: grid;
   align-items: center;
   padding: 5.5%;
@@ -424,39 +264,6 @@
 .stepHead i.done {
   background: var(--brand);
 }
-.recipeGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: -8px;
-}
-.onboarding .recipeGrid button {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  padding: 14px;
-  justify-content: flex-start;
-  gap: 6px;
-}
-.recipeGrid .lucide {
-  color: var(--brand);
-}
-.recipeGrid .chosen {
-  position: absolute;
-  right: 12px;
-  top: 12px;
-}
-.recipeGrid button[aria-pressed="true"] {
-  background: #f0f8f4;
-  border-color: var(--brand);
-  box-shadow: inset 0 0 0 0.5px var(--brand);
-}
-.recipeGrid small {
-  font-size: 12px;
-  line-height: 1.4;
-}
 .signupCol form .swatch {
   padding: 0;
   flex: none;
@@ -474,195 +281,6 @@
   font-weight: 650;
   color: var(--brand);
 }
-@media (max-width: 1050px) {
-  .showcase {
-    padding-inline: 4%;
-  }
-  .miniStats > div {
-    padding: 11px;
-  }
-  .sampleRail .logo {
-    font-size: 15px;
-  }
-  .sampleRail > div {
-    padding-inline: 6px;
-  }
-  .previewCol .miniStats {
-    grid-template-columns: 1fr 1fr;
-  }
-  .previewCol .miniSchedule .row > span,
-  .previewCol .miniSchedule em {
-    display: none;
-  }
-  .previewCol .sampleBody {
-    padding: 18px;
-  }
-}
-@media (max-width: 860px) {
-  .marketingNav {
-    height: 68px;
-    padding: 0 22px;
-  }
-  .productSample {
-    display: block;
-  }
-  .sampleRail {
-    display: none;
-  }
-  .navItems {
-    margin: 0;
-    gap: 18px;
-  }
-  .marketingNav > .row {
-    gap: 16px;
-  }
-  .onboarding {
-    display: flex;
-    flex-direction: column;
-  }
-  .signupCol {
-    gap: 32px;
-    padding: 24px;
-  }
-  .previewCol {
-    padding: 28px 18px;
-  }
-  .previewCol .sampleRail {
-    display: block;
-  }
-  .answers {
-    display: block;
-  }
-  .intro {
-    padding: 44px 18px;
-  }
-  .story > div {
-    grid-template-columns: 1fr;
-    gap: 26px;
-  }
-  .marketing section {
-    margin: 70px auto;
-  }
-}
-@media (max-width: 710px) {
-  .navItems {
-    display: none;
-  }
-  .navItems.show {
-    display: flex;
-    position: absolute;
-    top: 68px;
-    left: 0;
-    z-index: 2;
-    background: white;
-    width: 100%;
-    padding: 16px;
-    justify-content: center;
-    box-shadow: 0 5px 10px #143b2110;
-  }
-  .marketingNav .mobile {
-    display: flex;
-  }
-  .marketingNav .primary {
-    display: none;
-  }
-  .wordmark {
-    font-size: 23px;
-  }
-  .intro h1 {
-    font-size: clamp(36px, 10.5vw, 64px);
-  }
-  .intro p {
-    font-size: 16px;
-  }
-  .marketing .intro a {
-    font-size: 13px;
-    padding: 11px 14px;
-  }
-  .showcase {
-    padding: 15px 12px 0;
-    border-radius: 16px;
-  }
-  .sampleTabs {
-    gap: 2px;
-    margin-bottom: 16px;
-  }
-  .sampleTabs button {
-    font-size: 11px;
-    padding: 7px 6px;
-  }
-  .sampleBody {
-    padding: 14px;
-  }
-  .sampleBody strong {
-    font-size: 20px;
-  }
-  .miniStats {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin: 13px 0;
-  }
-  .miniStats b {
-    font-size: 22px;
-  }
-  .miniStats span {
-    font-size: 12px;
-  }
-  .miniSchedule {
-    padding: 12px;
-  }
-  .miniSchedule .row span,
-  .miniSchedule .row em {
-    display: none;
-  }
-  .marketing footer {
-    height: auto;
-    flex-wrap: wrap;
-    padding: 24px;
-  }
-  .marketing footer span {
-    order: 3;
-    width: 100%;
-  }
-  .signupCol form .swatch {
-    width: 29px;
-    height: 29px;
-  }
-  .signupCol input {
-    font-size: 16px;
-  }
-  .signupCol form .row {
-    flex-wrap: wrap;
-  }
-  .signupCol input[type="color"] {
-    width: 44px;
-  }
-  .miniStats .between {
-    gap: 4px;
-  }
-  .eyebrow {
-    font-size: 12px;
-  }
-}
-
-.filmLink {
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--brand);
-  font-weight: 600;
-}
-.filmLink svg {
-  fill: currentColor;
-  width: 14px;
-}
-.filmLink:hover {
-  background: none;
-  text-decoration: underline;
-}
-.story .filmLink {
-  margin-top: 16px;
-}
 .filmPlayer {
   width: min(1060px, 94vw);
   max-height: 94dvh;
@@ -677,20 +295,6 @@
 }
 .filmPlayer > div {
   padding: 10px 16px;
-}
-@media (max-width: 930px) {
-  .navItems {
-    margin: 0;
-    gap: 14px;
-  }
-  .marketingNav {
-    padding-inline: 18px;
-  }
-}
-@media (max-width: 790px) {
-  .navItems .filmLink {
-    display: none;
-  }
 }
 .samplePeople,
 .signupCol .mobile,
@@ -761,5 +365,804 @@
   }
   .signupCol form .row:has(.swatch) {
     gap: 7px;
+  }
+}
+.marketing,
+.onboarding {
+  --paper: #fcfaf2;
+  --forest: #103426;
+  --brand: #123b2a;
+  --on: #fffdf3;
+  --radius: 12px;
+  --display: "Fraunces Variable", Georgia, serif;
+  background: var(--paper);
+  color: var(--forest);
+  min-height: 100svh;
+  letter-spacing: -0.012em;
+}
+.marketingNav,
+.wordmark,
+.navItems,
+.intro .row,
+.sampleTabs,
+.sampleRail > div,
+.sampleBtn,
+.miniSchedule .row,
+.marketing footer,
+.answers summary,
+.stepHead,
+.stepHead > div,
+.previewHint {
+  display: flex;
+  align-items: center;
+}
+.marketing :is(h1, h2, h3),
+.signupCol h1,
+.wordmark {
+  font: 500 1em/1 var(--display);
+  font-variation-settings:
+    "opsz" 130,
+    "SOFT" 20;
+  letter-spacing: -0.021em;
+}
+.wordmark {
+  gap: 7px;
+  font-size: clamp(29px, 2.6vw, 40px);
+  font-weight: 610;
+  width: fit-content;
+}
+.wordmark img {
+  width: 0.86em;
+  height: 0.86em;
+  filter: brightness(0.55);
+}
+.gardenCover {
+  height: 100svh;
+  min-height: max(645px, 48vw);
+  max-height: 76vw;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #c7e1f3;
+}
+.gardenScene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  z-index: -1;
+}
+.marketingNav {
+  position: relative;
+  width: 90%;
+  max-width: 1630px;
+  margin: auto;
+  padding-top: clamp(22px, 3.8svh, 54px);
+  justify-content: space-between;
+  font-weight: 550;
+  font-size: 15px;
+  z-index: 2;
+}
+.marketingNav .wordmark {
+  color: #fffdf2;
+  text-shadow: 0 2px 10px #15331f66;
+}
+.marketingNav .wordmark img {
+  filter: brightness(0) invert(1) drop-shadow(0 2px 6px #15331f4d);
+}
+.marketingNav .primary,
+.intro .primary,
+.watch,
+.signupCol form .primary,
+.workshop .primary {
+  border-radius: 90px;
+  gap: 14px;
+  font-weight: 550;
+  line-height: 1.3;
+}
+.marketingNav .primary {
+  padding: 12px 20px;
+}
+.navItems {
+  gap: clamp(26px, 3vw, 56px);
+  position: absolute;
+  left: 53%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.navItems a:hover,
+.tryDemo:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  color: inherit;
+}
+.marketingNav .mobile {
+  display: none;
+}
+.intro {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 17.5%;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: clamp(16px, 2.35svh, 29px);
+}
+.intro h1 {
+  font-size: clamp(64px, min(7.7vw, 12svh), 154px);
+  line-height: 1.05;
+  font-weight: 510;
+  letter-spacing: -0.024em;
+  word-spacing: 0.05em;
+}
+.intro p {
+  margin: 0;
+  font-weight: 460;
+  font-size: clamp(16px, min(1.46vw, 2.3svh), 24px);
+  line-height: 1.45;
+  max-width: 29em;
+  color: #18362e;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.intro .row {
+  gap: 12px;
+  justify-content: center;
+  margin-top: 4px;
+}
+.intro .primary,
+.watch {
+  padding: 15px 25px;
+  font-size: clamp(15px, 1.15vw, 20px);
+}
+.watch {
+  background: #fffdf4de;
+  color: #163328;
+  border: 1px solid #1d2f211c;
+  gap: 10px;
+}
+.watch svg {
+  fill: currentColor;
+  width: 14px;
+}
+.watch:hover {
+  background: white;
+  border-color: #c7c8bd;
+}
+.scrollHint {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #122f25a8;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  color: white;
+  border: 1px solid #ffffff70;
+}
+.scrollHint:hover {
+  color: white;
+  background: #122f25;
+}
+.marketing section,
+.exampleHeading,
+.showcase {
+  margin-inline: auto;
+  width: min(88%, 1110px);
+}
+.marketing h2,
+.signupCol h1 {
+  font-size: clamp(44px, 4.65vw, 76px);
+  line-height: 1.04;
+}
+.marketing section p,
+.exampleHeading p {
+  font-size: 17px;
+  line-height: 1.6;
+  color: #4b584e;
+}
+.gardenStory {
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  gap: 9%;
+  padding-block: clamp(80px, 10vw, 148px);
+  align-items: center;
+}
+.gardenStory h2 {
+  max-width: 8em;
+  margin-bottom: 20px;
+}
+.gardenStory > div > p {
+  margin-bottom: 36px;
+}
+.chapter {
+  border-top: 1px solid #193d2836;
+}
+.chapter:last-child {
+  border-bottom: 1px solid #193d2836;
+}
+.chapter button {
+  background: none;
+  border: 0;
+  display: flex;
+  width: 100%;
+  gap: 16px;
+  justify-content: flex-start;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-align: left;
+  padding: 21px 0;
+}
+.chapter button span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: #486553;
+}
+.chapter button svg {
+  margin-left: auto;
+  transition: transform 0.2s;
+}
+.chapter button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.marketing .chapter p {
+  font-size: 16px;
+  margin: -5px 0 24px 32px;
+}
+.paperField {
+  background: #dee7d4;
+  min-height: 565px;
+  display: grid;
+  place-items: center;
+  padding: 40px;
+  position: relative;
+  border-radius: 4px;
+}
+.workshop {
+  width: min(100%, 370px);
+  background: #fffef9;
+  box-shadow:
+    0 10px 36px #0d27111c,
+    0 2px 1px #0001;
+  padding: 26px 28px;
+  border-radius: 5px;
+  transform: rotate(-1.6deg);
+}
+.workshop .between b,
+.miniRoster span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.marketing .workshop h3 {
+  font-size: 36px;
+  margin: 32px 0 8px;
+}
+.workshopPhoto {
+  height: 125px;
+  margin: 18px 0;
+  background: url("/garden.webp") center 71% / cover;
+}
+.marketing .workshop p {
+  font-size: 15px;
+}
+.workshop .primary {
+  margin-top: 22px;
+  width: 100%;
+}
+.miniRoster,
+.miniReport {
+  margin-block: 18px;
+}
+.miniRoster > div,
+.miniReport > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 53px;
+  border-top: 1px solid #d4dcce;
+  font-size: 15px;
+}
+.miniRoster span {
+  color: var(--brand);
+  font-size: 13px;
+}
+.miniRoster button {
+  font-size: 13px;
+  padding: 8px;
+}
+.miniReport b {
+  font-size: 23px;
+}
+.exampleHeading {
+  text-align: center;
+}
+.exampleHeading p {
+  margin-top: 15px;
+}
+.showcase {
+  padding: 30px 26px 0;
+}
+.productSample {
+  box-shadow:
+    0 12px 60px #21321f12,
+    0 0 0 1px #16282520;
+}
+.sampleTabs {
+  background: #eaece2;
+  border-radius: 30px;
+}
+.sampleTabs button {
+  border-radius: 24px;
+}
+.tryDemo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  margin: 38px auto;
+  font-weight: 600;
+  width: fit-content;
+}
+.answers {
+  padding-block: 95px;
+  gap: 6%;
+}
+.marketing footer {
+  background: #123629;
+  color: #fffdf2;
+  padding: 54px 6%;
+  justify-content: space-between;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.marketing footer span {
+  color: #fffdf2c9;
+}
+.marketing footer .wordmark img {
+  filter: brightness(0) invert(1);
+}
+.marketing footer a:hover {
+  color: inherit;
+}
+.onboarding {
+  grid-template-columns: minmax(500px, 48%) 1fr;
+}
+.signupCol {
+  gap: 28px;
+  padding: clamp(22px, 3.2vw, 55px) clamp(34px, 6vw, 108px);
+}
+.signupCol h1 {
+  font-size: clamp(37px, 3.75vw, 62px);
+}
+.signupCol form {
+  max-width: 485px;
+}
+.signupCol form .primary {
+  padding: 14px 22px;
+  font-size: 16px;
+}
+.signupCol :is(input, select) {
+  border-radius: 8px;
+  background: #fffef8;
+  border-color: #c9cfc5;
+}
+.stepHead {
+  font-size: 12px;
+  font-weight: 550;
+}
+.stepHead i {
+  height: 3px;
+  background: #d4dbcf;
+}
+.gardenPoster {
+  position: relative;
+  overflow: hidden;
+}
+.gardenPoster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 39% center;
+}
+.recipeGrid {
+  margin-top: -7px;
+  border-top: 1px solid #16351832;
+}
+.recipeGrid button {
+  display: grid;
+  grid-template-columns: 30px 1fr 22px;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #16351832;
+  gap: 2px 12px;
+  justify-items: start;
+  text-align: left;
+  padding: 12px 6px;
+  background: none;
+}
+.recipeGrid button:hover {
+  background: #edf0e4;
+}
+.recipeGrid button > b {
+  font-size: 16px;
+  font-weight: 550;
+}
+.recipeGrid button > svg:first-child {
+  grid-row: 1 / 3;
+  width: 22px;
+  height: 22px;
+  color: #466c52;
+}
+.recipeGrid button small {
+  grid-column: 2;
+}
+.recipeGrid button:after,
+.recipeGrid .chosen {
+  grid-area: 1 / 3 / 3;
+  width: 21px;
+  height: 21px;
+  border: 1px solid #98aa9d;
+  border-radius: 50%;
+}
+.recipeGrid button:after {
+  content: "";
+}
+.recipeGrid .chosen {
+  background: #123b2a;
+  color: #fff;
+  padding: 3px;
+  stroke-width: 3;
+  z-index: 1;
+}
+.signupCol .mobile,
+.previewHint .mobile {
+  border-radius: 22px;
+  font-size: 13px;
+}
+.signupCol .mobile {
+  display: none;
+}
+.previewCol {
+  background:
+    linear-gradient(#f2f6ed44, #f2f6ed44),
+    url("/garden.webp") center / cover;
+}
+.previewCol > div {
+  margin: auto;
+  width: 100%;
+  max-width: 740px;
+}
+.previewHint {
+  color: #173d2d;
+  background: #fffdf4e8;
+  width: fit-content;
+  border-radius: 16px;
+  gap: 8px;
+  padding: 6px 12px;
+  margin-bottom: 12px;
+}
+@media (min-aspect-ratio: 19/10) {
+  .gardenCover {
+    min-height: 52vw;
+  }
+  .intro {
+    top: 17%;
+  }
+}
+@media (max-aspect-ratio: 3/2) {
+  .marketingNav .wordmark {
+    color: #112f25;
+    text-shadow: none;
+  }
+  .marketingNav .wordmark img {
+    filter: brightness(0.48);
+  }
+  .marketingNav .wordmark {
+    background: #fffef0ed;
+    border-radius: 26px;
+    font-size: 27px;
+    padding: 8px 16px;
+  }
+  .intro {
+    top: 18%;
+  }
+}
+@media (max-width: 1100px) {
+  .sampleRail .logo {
+    font-size: 15px;
+  }
+  .sampleRail > div {
+    padding-inline: 6px;
+  }
+  .miniStats > div {
+    padding: 10px;
+  }
+  .previewCol .miniStats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .previewCol .miniSchedule .row span,
+  .previewCol .miniSchedule em {
+    display: none;
+  }
+  .previewCol .sampleBody {
+    padding: 16px;
+  }
+  .paperField {
+    padding: 24px;
+  }
+  .gardenStory {
+    gap: 5%;
+  }
+}
+@media (max-width: 900px) {
+  .onboarding {
+    display: flex;
+    flex-direction: column;
+  }
+  .signupCol {
+    gap: 28px;
+    padding: 24px;
+    flex: 1;
+  }
+  .signupCol .mobile {
+    display: flex;
+  }
+  .previewCol {
+    padding: 30px 18px;
+    min-height: 80svh;
+  }
+  .signupCol form {
+    margin: 10px auto;
+  }
+  .gardenPoster {
+    order: -1;
+    height: clamp(116px, 23svh, 224px);
+  }
+  .gardenPoster img {
+    object-position: 50% 74%;
+  }
+  .onboarding:not(.brandingStep) .signupCol > .between {
+    position: absolute;
+    top: 19px;
+    left: 20px;
+  }
+  .onboarding:not(.brandingStep) .wordmark {
+    background: var(--paper);
+    padding: 8px 15px;
+    border-radius: 55px;
+    font-size: 25px;
+  }
+  .gardenStory,
+  .answers {
+    display: block;
+  }
+  .paperField {
+    margin-top: 38px;
+    min-height: 0;
+    padding: 45px 22px;
+  }
+  .sampleRail {
+    display: none;
+  }
+  .productSample {
+    display: block;
+  }
+  .intro p {
+    max-width: 27em;
+  }
+  .marketingNav {
+    width: 92%;
+  }
+  .navItems {
+    gap: 22px;
+  }
+  .gardenCover {
+    max-height: none;
+  }
+  .signupCol input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 710px) {
+  .gardenCover {
+    height: 100svh;
+    min-height: 660px;
+    max-height: 1000px;
+  }
+  .marketingNav {
+    padding-top: 20px;
+    width: 90%;
+    font-size: 14px;
+  }
+  .marketingNav .wordmark {
+    background: none;
+    color: var(--forest);
+    padding: 0;
+    font-size: 29px;
+    text-shadow: none;
+  }
+  .marketingNav .wordmark img {
+    filter: brightness(0.5);
+  }
+  .marketingNav .primary {
+    font-size: 14px;
+    padding: 10px 15px;
+    gap: 6px;
+  }
+  .marketingNav .mobile {
+    display: flex;
+    background: transparent;
+  }
+  .marketingNav .row {
+    gap: 6px;
+  }
+  .navItems {
+    display: none;
+  }
+  .navItems.show {
+    position: absolute;
+    display: grid;
+    left: auto;
+    right: 0;
+    top: calc(100% + 8px);
+    background: var(--paper);
+    border-radius: 14px;
+    gap: 0;
+    transform: none;
+    box-shadow: 0 18px 42px #17211524;
+    padding: 8px;
+  }
+  .navItems a {
+    padding: 14px 26px;
+  }
+  .intro {
+    top: 14%;
+    gap: 17px;
+    padding: 0 16px;
+  }
+  .intro h1 {
+    font-size: clamp(52px, min(15vw, 8.3svh), 80px);
+    max-width: 6.32em;
+    text-wrap: balance;
+    line-height: 0.94;
+  }
+  .intro p {
+    font-size: clamp(15px, 4.1vw, 17px);
+    text-wrap: balance;
+    max-width: 360px;
+  }
+  .intro .row {
+    gap: 8px;
+    margin-top: 0;
+  }
+  .intro .primary,
+  .watch {
+    font-size: 14px;
+    gap: 8px;
+    padding: 13px 17px;
+  }
+  .marketing section,
+  .showcase,
+  .exampleHeading {
+    width: 89%;
+  }
+  .marketing h2 {
+    font-size: 42px;
+  }
+  .marketing section p,
+  .exampleHeading p {
+    font-size: 16px;
+  }
+  .gardenStory,
+  .answers {
+    padding-block: 60px;
+  }
+  .showcase {
+    padding: 20px 0;
+  }
+  .sampleTabs {
+    gap: 0;
+  }
+  .sampleTabs button {
+    font-size: 11px;
+    padding: 7px;
+  }
+  .miniStats {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 14px 0;
+  }
+  .sampleBody {
+    padding: 14px;
+  }
+  .sampleBody strong {
+    font-size: 21px;
+  }
+  .miniStats b {
+    font-size: 22px;
+  }
+  .miniStats span {
+    font-size: 12px;
+  }
+  .miniSchedule {
+    padding: 12px;
+  }
+  .miniSchedule .row span,
+  .miniSchedule .row em {
+    display: none;
+  }
+  .marketing footer {
+    padding: 32px 6%;
+  }
+  .marketing footer span {
+    order: 3;
+    width: 100%;
+  }
+  .signupCol {
+    padding: 18px 22px;
+  }
+  .signupCol form {
+    gap: 16px;
+  }
+  .signupCol form .row:has(.swatch) {
+    flex-wrap: wrap;
+  }
+  .signupCol input[type="color"] {
+    width: 42px;
+  }
+  .onboarding .signupCol form .swatch {
+    width: 32px;
+    height: 32px;
+  }
+  .recipeGrid button {
+    padding: 11px 2px;
+  }
+  .workshop {
+    padding: 19px 18px;
+  }
+}
+@media (max-height: 740px) and (max-width: 710px) {
+  .intro {
+    top: 13%;
+    gap: 12px;
+  }
+  .intro h1 {
+    font-size: 48px;
+  }
+  .intro p {
+    font-size: 15px;
+  }
+  .gardenScene {
+    height: 106%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro,
+  .workshop,
+  .signupCol form {
+    animation: arrive 0.5s ease-out both;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 7px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
   }
 }

@@ -21,13 +21,13 @@ import {
   Plus,
   Menu,
   X,
-  Globe2,
   Play,
 } from "lucide-react";
 import { api, Failure, Logo, theme } from "./ui.tsx";
 import { defaults, measuresList, type Settings } from "./model.ts";
 import { Landscape } from "./Home.tsx";
 import { recipes } from "./Customize.tsx";
+import "@fontsource-variable/fraunces/full.css";
 import "./landing.css";
 
 function Wordmark() {
@@ -175,23 +175,125 @@ function Sample({ s, index = 0 }: { s: Settings; index?: number }) {
     </div>
   );
 }
-const steps = [
-  {
-    icon: Palette,
-    title: "Make it yours",
-    copy: "Choose your colors, add a logo and use the words your team already knows. Start with a spreadsheet or a blank workspace.",
-  },
-  {
-    icon: Globe2,
-    title: "Open registration",
-    copy: "List events on your site or share a link. Collect signups and consent, review applications and manage a waitlist.",
-  },
-  {
-    icon: ChartNoAxesColumn,
-    title: "Report with confidence",
-    copy: "Take attendance on your phone. Open a total to see how it was counted, then export the results to Excel or CSV.",
-  },
-];
+const story = [
+  [
+    "Open registration",
+    "Share a signup page or embed your calendar on your site. Families can register and sign a waiver without making an account.",
+  ],
+  [
+    "Check people in",
+    "Tap a name as each neighbor arrives. Add walk-ins or count anonymous guests, even when the connection drops.",
+  ],
+  [
+    "Show what happened",
+    "See who came back and how many hours they spent with you. Open any total to check the records behind it, then send the numbers to your funder.",
+  ],
+] as const;
+function DayInGarden() {
+  const [stage, show] = useState(0);
+  const [extra, add] = useState(false);
+  const people = ["Jo Patel", "Nora Hamilton", "Eden Santos", "Lee Harper"];
+  const present = extra ? 4 : 3;
+  return (
+    <section id="how" className="gardenStory">
+      <div>
+        <h2>A Saturday in the garden.</h2>
+        <p>See how a neighborhood garden runs a free workshop with Roster.</p>
+        {story.map(([heading, body], i) => (
+          <div key={heading} className="chapter">
+            <button onClick={() => show(i)} aria-expanded={stage === i}>
+              <span>0{i + 1}</span>
+              {heading}
+              <ChevronDown />
+            </button>
+            {stage === i && <p>{body}</p>}
+          </div>
+        ))}
+      </div>
+      <div className="paperField">
+        <div className="workshop" key={stage}>
+          <div className="between">
+            <b>
+              <Sprout />
+              Eastside Garden
+            </b>
+            <small>Example</small>
+          </div>
+          <h3>Growing herbs</h3>
+          <small>Saturday, June 6 · 10 AM – noon</small>
+          {stage === 0 ? (
+            <>
+              <div className="workshopPhoto" />
+              <p>
+                Plant a kitchen garden in a window box. We’ll bring the pots,
+                herbs and soil.
+              </p>
+              <button className="primary" onClick={() => show(1)}>
+                See the check-in list <ArrowRight />
+              </button>
+            </>
+          ) : stage === 1 ? (
+            <>
+              <div className="miniRoster">
+                {people.map((name, i) => (
+                  <div key={name} className="between">
+                    {name}
+                    {i === 3 ? (
+                      <button aria-pressed={extra} onClick={() => add(!extra)}>
+                        {extra ? (
+                          <>
+                            <Check />
+                            Present
+                          </>
+                        ) : (
+                          "Check in"
+                        )}
+                      </button>
+                    ) : (
+                      <span>
+                        <Check />
+                        Present
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <button className="primary" onClick={() => show(2)}>
+                View attendance report <ArrowRight />
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="miniReport">
+                <div>
+                  <span>Registered</span>
+                  <b>4</b>
+                </div>
+                <div>
+                  <span>Attended</span>
+                  <b>{present}</b>
+                </div>
+                <div>
+                  <span>Contact hours</span>
+                  <b>{present * 2}</b>
+                </div>
+              </div>
+              <p>
+                {present} attendees × 2 hours each.{" "}
+                {extra
+                  ? "Everyone made it."
+                  : "The person who signed up but didn’t attend is excluded."}
+              </p>
+              <a className="primary" href="/demo/reports">
+                Explore reports <ArrowUpRight />
+              </a>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 export function Landing() {
   const [index, set] = useState(0),
     [menu, toggle] = useState(false);
@@ -208,88 +310,92 @@ export function Landing() {
   }
   return (
     <div className="marketing">
-      <div className="marketingNav">
-        <Wordmark />
-        <div className={"navItems " + (menu ? "show" : "")}>
-          {["Product", "How it works", "FAQ"].map((v, i) => (
-            <a
-              href={["#product", "#how", "#faq"][i]}
-              key={v}
-              onClick={() => toggle(false)}
-            >
-              {v}
-            </a>
-          ))}
-          <button className="filmLink" onClick={watch}>
-            <Play />
-            Watch film
-          </button>
-        </div>
-        <div className="row">
-          <a href="/signin">Sign in</a>
-          <a href="/start" className="primary">
-            Get started <ArrowUpRight />
-          </a>
-          <button
-            className="icon mobile"
-            aria-label="Navigation"
-            aria-expanded={menu}
-            onClick={() => toggle(!menu)}
-          >
-            {menu ? <X /> : <Menu />}
-          </button>
-        </div>
-      </div>
-      <dialog
-        className="filmPlayer"
-        aria-label="Roster product film"
-        ref={player}
-        onClose={() => player.current?.querySelector("video")?.pause()}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) player.current?.close();
-        }}
-      >
-        <div className="between">
-          <b>Roster in 36 seconds</b>
-          <button
-            className="icon"
-            aria-label="Close video"
-            onClick={() => player.current?.close()}
-          >
-            <X />
-          </button>
-        </div>
-        <video
-          controls
-          playsInline
-          preload="none"
-          poster={poster}
-          src={film}
-          aria-label="A community arts program customizes its page, registers a participant, takes attendance and exports a report. Instrumental music only."
+      <div className="gardenCover">
+        <img
+          className="gardenScene"
+          src="/garden.webp"
+          alt=""
+          fetchPriority="high"
         />
-      </dialog>
-      <div className="intro">
-        <div className="eyebrow">
-          <i /> Free and open source for nonprofits
+        <div className="marketingNav">
+          <Wordmark />
+          <div className={"navItems " + (menu ? "show" : "")}>
+            {["How it works", "Live demo", "FAQ"].map((v, i) => (
+              <a
+                href={["#how", demo, "#faq"][i]}
+                key={v}
+                onClick={() => toggle(false)}
+              >
+                {v}
+              </a>
+            ))}
+          </div>
+          <div className="row">
+            <a href="/signin" className="primary">
+              Sign in <ArrowUpRight />
+            </a>
+            <button
+              className="icon mobile"
+              aria-label="Navigation"
+              aria-expanded={menu}
+              onClick={() => toggle(!menu)}
+            >
+              {menu ? <X /> : <Menu />}
+            </button>
+          </div>
         </div>
-        <h1>
-          Run your programs.
-          <br />
-          <em>Show your impact.</em>
-        </h1>
-        <p>
-          Registration, attendance and reporting in one workspace that looks and
-          feels like your nonprofit.
-        </p>
-        <div className="row">
-          <a className="primary" href="/start">
-            Get started free <ArrowRight />
-          </a>
-          <a className="button" href={demo}>
-            <Play />
-            Explore demo
-          </a>
+        <dialog
+          className="filmPlayer"
+          aria-label="Roster product film"
+          ref={player}
+          onClose={() => player.current?.querySelector("video")?.pause()}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) player.current?.close();
+          }}
+        >
+          <div className="between">
+            <b>A day with Roster</b>
+            <button
+              className="icon"
+              aria-label="Close video"
+              onClick={() => player.current?.close()}
+            >
+              <X />
+            </button>
+          </div>
+          <video
+            controls
+            playsInline
+            preload="none"
+            poster={poster}
+            src={film}
+            aria-label="A community arts program customizes its page, registers a participant, takes attendance and exports a report. Instrumental music only."
+          />
+        </dialog>
+        <div className="intro">
+          <h1>Count everyone in.</h1>
+          <p>
+            Free, open-source software for nonprofits to manage signups, take
+            attendance and report on their programs.
+          </p>
+          <div className="row">
+            <a className="primary" href="/start">
+              Get started <ArrowRight />
+            </a>
+            <button className="watch" onClick={watch}>
+              <Play />
+              Watch film
+            </button>
+          </div>
         </div>
+        <a className="scrollHint" href="#how" aria-label="How it works">
+          <ChevronDown />
+        </a>
+      </div>
+      <DayInGarden />
+      <div className="exampleHeading">
+        <h2>Make it your own.</h2>
+        <p>Pick a program to see how the words, colors and numbers change.</p>
       </div>
       <div className="showcase" id="product">
         <div className="sampleTabs">
@@ -315,22 +421,9 @@ export function Landing() {
           />
         </a>
       </div>
-      <section id="how" className="story">
-        <h2>From first signup to funder report.</h2>
-        <button className="filmLink" onClick={watch}>
-          <Play />
-          Watch the 36-second film
-        </button>
-        <div>
-          {steps.map((step) => (
-            <article key={step.title}>
-              <step.icon />
-              <h3>{step.title}</h3>
-              <p>{step.copy}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <a href="/demo/" className="tryDemo">
+        Try Roster with sample data <ArrowUpRight />
+      </a>
       <section id="faq" className="answers">
         <h2>Common questions</h2>
         <div>
@@ -384,11 +477,11 @@ export function Start({ signin = false }: { signin?: boolean }) {
   const selected = scenarios.findIndex((x) => x.type === kind);
   const preset = Object.entries(recipes);
   return (
-    <div className="onboarding">
+    <div className={"onboarding " + (step === 2 ? "brandingStep" : "")}>
       <div className="signupCol">
         <div className="between">
           <Wordmark />
-          {!signin && (
+          {step === 2 && (
             <button
               type="button"
               className="mobile"
@@ -408,6 +501,7 @@ export function Start({ signin = false }: { signin?: boolean }) {
             if (busy) return;
             fail("");
             if (step < 3) {
+              window.scrollTo(0, 0);
               move(step + 1);
               return;
             }
@@ -441,15 +535,14 @@ export function Start({ signin = false }: { signin?: boolean }) {
           )}
           {step === 1 ? (
             <>
-              <h1>Tell us about your organization</h1>
+              <h1>Who’s gathering?</h1>
               <p>
-                Choose a starting point, then set your brand and create an
-                account. You can change your setup later.
+                Start with the kind of program you run most often. You can
+                change these settings anytime.
               </p>
               <label>
                 Organization name
                 <input
-                  autoFocus
                   required
                   value={s.name}
                   maxLength={80}
@@ -458,7 +551,7 @@ export function Start({ signin = false }: { signin?: boolean }) {
                   onChange={(e) => change({ name: e.target.value })}
                 />
               </label>
-              <b>What do you run?</b>
+              <b>Program type</b>
               <div className="recipeGrid">
                 {preset.map(([title, recipe], i) => {
                   const Icon = [GraduationCap, BookOpen, Sprout, HandHeart][i];
@@ -492,7 +585,7 @@ export function Start({ signin = false }: { signin?: boolean }) {
             </>
           ) : step === 2 ? (
             <>
-              <h1>Make it feel like yours</h1>
+              <h1>Make it yours.</h1>
               <p>These choices apply to your dashboard and public page.</p>
               <label>
                 Logo (optional)
@@ -597,24 +690,26 @@ export function Start({ signin = false }: { signin?: boolean }) {
                   </select>
                 </label>
               </div>
-              <label>
-                What do you call participants?
-                <input
-                  required
-                  maxLength={60}
-                  value={s.people}
-                  onChange={(e) => change({ people: e.target.value })}
-                />
-              </label>
-              <label>
-                One participant
-                <input
-                  required
-                  maxLength={60}
-                  value={s.person}
-                  onChange={(e) => change({ person: e.target.value })}
-                />
-              </label>
+              <div className="pair">
+                <label>
+                  Group label
+                  <input
+                    required
+                    maxLength={60}
+                    value={s.people}
+                    onChange={(e) => change({ people: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Individual label
+                  <input
+                    required
+                    maxLength={60}
+                    value={s.person}
+                    onChange={(e) => change({ person: e.target.value })}
+                  />
+                </label>
+              </div>
             </>
           ) : (
             <>
@@ -672,6 +767,7 @@ export function Start({ signin = false }: { signin?: boolean }) {
                 type="button"
                 onClick={() => {
                   fail("");
+                  window.scrollTo(0, 0);
                   move(step - 1);
                 }}
               >
@@ -698,27 +794,33 @@ export function Start({ signin = false }: { signin?: boolean }) {
           </p>
         </form>
       </div>
-      <div id="sample" className="previewCol" style={theme(s)}>
-        <div>
-          <div className="previewHint">
-            <Eye />
-            {signin ? "Example workspace" : "Live preview · Sample data"}
-            {!signin && (
-              <button
-                type="button"
-                className="mobile link"
-                onClick={() => window.scrollTo(0, 0)}
-              >
-                Back to setup
-              </button>
-            )}
-          </div>
-          <Sample
-            s={{ ...s, name: s.name.trim() || "Your organization" }}
-            index={selected}
-          />
+      {step !== 2 ? (
+        <div className="gardenPoster" aria-hidden="true">
+          <img src="/garden.webp" alt="" />
         </div>
-      </div>
+      ) : (
+        <div id="sample" className="previewCol" style={theme(s)}>
+          <div>
+            <div className="previewHint">
+              <Eye />
+              Live preview · Sample data
+              {!signin && (
+                <button
+                  type="button"
+                  className="mobile link"
+                  onClick={() => window.scrollTo(0, 0)}
+                >
+                  Back to setup
+                </button>
+              )}
+            </div>
+            <Sample
+              s={{ ...s, name: s.name.trim() || "Your organization" }}
+              index={selected}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
