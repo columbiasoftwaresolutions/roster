@@ -2,6 +2,10 @@
 
 Run a free community program, take attendance and explain the numbers to a funder. Each nonprofit gets a staff dashboard, a public calendar and a separate database on the server.
 
+[Try Roster online](https://columbiasoftwaresolutions.github.io/roster/) · [Explore the sample dashboard](https://columbiasoftwaresolutions.github.io/roster/?page=/demo/)
+
+The online demo runs entirely in your browser. Try the example data or choose **Get started** to practice with your own branding. Use fictional details only. No account or password is required. Open the public page in the same browser to try a signup. Other visitors have their own copies. After an hour of inactivity, the workspace expires. Use **Settings → Clear practice data** to remove it sooner.
+
 ![Roster landing page with an illustrated community garden](docs/landing.jpg)
 [Watch the 28-second product film](launch-film/Roster.mp4)
 
@@ -41,6 +45,8 @@ Each present person counts once per session. Late arrivals are a subset. A withd
 A public submission creates a separate profile to protect saved information. A possible repeat on the same event goes to review and holds no additional place. Verify identities before linking profiles in People. Linking affects reports, keeps signatures separate and can be reversed. Resolve conflicting attendance marks first.
 
 ## Development
+
+The GitHub Pages build uses SQLite compiled to WebAssembly. Both builds run the same workspace commands. Run `npm run build:pages` to create the static demo in `dist-pages/` for the `/roster/` base path. GitHub Actions deploys that directory after checks pass on the upstream main branch. The demo keeps two separate SQLite snapshots in IndexedDB for the sample and custom workspaces. Expiration is checked on access. Use the server build for shared access across devices.
 
 React and TypeScript run in the browser. Express serves the built app and a same-origin JSON API. A single Node process manages a directory of owners and one SQLite file per workspace on persistent disk. Demo data stays in memory. Fonts are bundled locally. No analytics or third-party account is required.
 

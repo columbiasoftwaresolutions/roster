@@ -17,3 +17,25 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: node tests/browser.mjs
+      - run: npm run build:pages
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'columbiasoftwaresolutions/roster'
+        with:
+          path: dist-pages
+  demo:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'columbiasoftwaresolutions/roster'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

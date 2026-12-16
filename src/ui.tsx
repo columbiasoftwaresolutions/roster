@@ -48,12 +48,28 @@ export const time = (s: string) =>
     hour: "numeric",
     minute: "2-digit",
   });
+// Static project pages have no server-side fallback for nested routes.
+export const browserDemo = import.meta.env.MODE === "pages";
+export function sitePath(path: string) {
+  if (!browserDemo) return path;
+  const root = import.meta.env.BASE_URL;
+  return path === "/" ? root : root + "?page=" + path.replace("?", "&");
+}
+function pathname() {
+  return browserDemo
+    ? new URLSearchParams(location.search).get("page") || "/"
+    : location.pathname;
+}
 export const base =
-  location.pathname.match(/^\/(?:w\/[a-z0-9-]+|demo|app)(?=\/|$)/)?.[0] || "";
-export const workspacePath = () => location.pathname.slice(base.length) || "/";
+  pathname().match(/^\/(?:w\/[a-z0-9-]+|demo|app)(?=\/|$)/)?.[0] || "";
+export const workspacePath = () => pathname().slice(base.length) || "/";
 export const apiBase = "/api" + (base === "/app" ? "" : base);
-export const publicPath = (base === "/app" ? "" : base) + "/join";
+export const publicPath = sitePath((base === "/app" ? "" : base) + "/join");
 export async function api(path: string, body?: unknown, global = false) {
+  if (import.meta.env.MODE === "pages") {
+    const { localApi } = await import("./browserDemo.ts");
+    return localApi(base, path, body);
+  }
   const r = await fetch(
     (global ? "/api" : apiBase) + "/" + path,
     body

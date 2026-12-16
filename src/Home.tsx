@@ -26,7 +26,13 @@ import { Art, useApp, fmt, time, Empty } from "./ui.tsx";
 import { EventForm } from "./Programs.tsx";
 
 export function Landscape() {
-  return <img className="landscape" src="/garden.webp" alt="" />;
+  return (
+    <img
+      className="landscape"
+      src={import.meta.env.BASE_URL + "garden.webp"}
+      alt=""
+    />
+  );
 }
 function Highlights({
   settings,

@@ -10,3 +10,5 @@ test-results/
 *.db
 *.csv
 *.xlsx
+
+dist-pages/

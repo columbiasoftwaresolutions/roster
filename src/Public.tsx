@@ -1,4 +1,4 @@
-import { publicPath } from "./ui.tsx";
+import { publicPath, browserDemo, sitePath, base } from "./ui.tsx";
 import { useState, useEffect } from "react";
 import { type PublicData, day } from "./model.ts";
 import {
@@ -49,6 +49,14 @@ export function Public({ link, embed }: { link?: string; embed: boolean }) {
   );
   return (
     <main className="public" style={theme(s)}>
+      {browserDemo && (
+        <div className="between">
+          <small>Practice only · Use fictional details</small>
+          <a className="button" href={sitePath(base + "/")}>
+            Dashboard
+          </a>
+        </div>
+      )}
       {!embed && (
         <a href={publicPath}>
           <Logo s={s} />

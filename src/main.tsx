@@ -30,6 +30,8 @@ import {
   base,
   workspacePath,
   apiBase,
+  sitePath,
+  browserDemo,
   publicPath,
   Dialog,
   useApp,
@@ -63,9 +65,39 @@ function Settings() {
               ? "Your account is the only administrator of this workspace. Keep your sign-in private. Only share your public page link with participants."
               : "Admins manage the workspace. Facilitators can record attendance and see roster names. Set staff passwords on the server."}
         </p>
-        <a className="button" href={apiBase + "/export"} download>
-          Download workspace data
-        </a>
+        {browserDemo ? (
+          <div className="row wrap">
+            <button
+              onClick={async () => {
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(
+                  new Blob([JSON.stringify(await api("export"))], {
+                    type: "application/json",
+                  }),
+                );
+                a.download = "roster.json";
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+              }}
+            >
+              Download workspace data
+            </button>
+            <button
+              onClick={async () => {
+                if (confirm("Clear this practice workspace in this browser?")) {
+                  await api("reset");
+                  location.assign(sitePath("/"));
+                }
+              }}
+            >
+              Clear practice data
+            </button>
+          </div>
+        ) : (
+          <a className="button" href={apiBase + "/export"} download>
+            Download workspace data
+          </a>
+        )}
         <small>
           Includes private answers and signature records. Store securely.
         </small>
@@ -411,8 +443,17 @@ function Workspace({ path }: { path: string }) {
           {data.demo && (
             <div className="demo">
               <i />
-              Demo workspace<small>Fictional data only</small>
-              <a href="/start" className="button" style={{ marginTop: 10 }}>
+              {browserDemo ? (
+                <a href={sitePath("/")}>Roster demo ↗</a>
+              ) : (
+                "Demo workspace"
+              )}
+              <small>Fictional data only</small>
+              <a
+                href={sitePath("/start")}
+                className="button"
+                style={{ marginTop: 10 }}
+              >
                 Create workspace <ArrowUpRight />
               </a>
             </div>
@@ -508,7 +549,7 @@ function App() {
       !confirm("Discard unpublished changes and leave Customize?")
     )
       return;
-    history.pushState({}, "", base + path);
+    history.pushState({}, "", sitePath(base + path));
     route(path);
     modal(null);
     window.scrollTo(0, 0);
@@ -536,6 +577,13 @@ function App() {
       return false;
     }
   }
+  if (!data && browserDemo)
+    return (
+      <div className="panel login" role="status">
+        {error || "Opening your practice workspace…"}
+        <a href={sitePath("/")}>Return home</a>
+      </div>
+    );
   if (!data && error && base.startsWith("/w/"))
     return error === "Sign in" ? (
       <Start signin />
@@ -607,7 +655,7 @@ createRoot(document.getElementById("root")!).render(
   !base && root === "" ? (
     <Landing />
   ) : !base && ["start", "signin"].includes(root) ? (
-    <Start signin={root === "signin"} />
+    <Start signin={!browserDemo && root === "signin"} />
   ) : root === "join" || root === "embed" ? (
     <Public link={link} embed={root === "embed"} />
   ) : (

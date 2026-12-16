@@ -23,7 +23,7 @@ import {
   X,
   Play,
 } from "lucide-react";
-import { api, Failure, Logo, theme } from "./ui.tsx";
+import { api, sitePath, browserDemo, Failure, Logo, theme } from "./ui.tsx";
 import { defaults, measuresList, type Settings } from "./model.ts";
 import { Landscape } from "./Home.tsx";
 import { recipes } from "./Customize.tsx";
@@ -32,8 +32,13 @@ import "./landing.css";
 
 function Wordmark() {
   return (
-    <a href="/" className="wordmark">
-      <img alt="" src="/mark.svg" width={32} height={32} />
+    <a href={sitePath("/")} className="wordmark">
+      <img
+        alt=""
+        src={import.meta.env.BASE_URL + "mark.svg"}
+        width={32}
+        height={32}
+      />
       Roster
     </a>
   );
@@ -323,7 +328,7 @@ function DayInGarden({
                   ? "Everyone made it."
                   : "The person who signed up but didn’t attend is excluded."}
               </p>
-              <a className="primary" href="/demo/reports">
+              <a className="primary" href={sitePath("/demo/reports")}>
                 Explore reports <ArrowUpRight />
               </a>
             </>
@@ -338,7 +343,7 @@ export function Landing() {
   const [index, set] = useState(0),
     [menu, toggle] = useState(false);
   const example = scenarios[index];
-  const demo = "/demo/";
+  const demo = sitePath("/demo/");
   const player = useRef<HTMLDialogElement>(null);
   function watch() {
     toggle(false);
@@ -353,7 +358,7 @@ export function Landing() {
       <div className="gardenCover">
         <img
           className="gardenScene"
-          src="/garden.webp"
+          src={import.meta.env.BASE_URL + "garden.webp"}
           alt=""
           fetchPriority="high"
         />
@@ -371,8 +376,15 @@ export function Landing() {
             ))}
           </div>
           <div className="row">
-            <a href="/signin" className="primary">
-              Sign in <ArrowUpRight />
+            <a
+              href={
+                browserDemo
+                  ? "https://github.com/columbiasoftwaresolutions/roster"
+                  : "/signin"
+              }
+              className="primary"
+            >
+              {browserDemo ? "GitHub" : "Sign in"} <ArrowUpRight />
             </a>
             <button
               className="icon mobile"
@@ -419,7 +431,7 @@ export function Landing() {
             attendance and report on their programs.
           </p>
           <div className="row">
-            <a className="primary" href="/start">
+            <a className="primary" href={sitePath("/start")}>
               Get started <ArrowRight />
             </a>
             <button className="watch" onClick={watch}>
@@ -456,7 +468,9 @@ export function Landing() {
         />
         <div className="previewActions">
           <a
-            href={"/start?program=" + encodeURIComponent(example.type)}
+            href={sitePath(
+              "/start?program=" + encodeURIComponent(example.type),
+            )}
             className="primary"
           >
             Use this setup <ArrowRight />
@@ -494,7 +508,9 @@ export function Landing() {
             ],
             [
               "Where is our data stored?",
-              "The server running this site stores each workspace in a separate database. Its operator manages backups and server access. This is a pilot. Use fictional data until you’ve reviewed your privacy requirements.",
+              browserDemo
+                ? "This demo stores its sample records in this browser. Other devices won’t see your changes. Use fictional details only. A self-hosted installation stores each workspace in a separate database on your server."
+                : "The server running this site stores each workspace in a separate database. Its operator manages backups and server access. This is a pilot. Use fictional data until you’ve reviewed your privacy requirements.",
             ],
           ].map(([q, a]) => (
             <details key={q}>
@@ -509,7 +525,7 @@ export function Landing() {
       </section>
       <div className="gardenClose">
         <h2>What’s on your calendar?</h2>
-        <a href="/start" className="primary">
+        <a href={sitePath("/start")} className="primary">
           Create a workspace <ArrowRight />
         </a>
       </div>
@@ -522,6 +538,7 @@ export function Landing() {
   );
 }
 export function Start({ signin = false }: { signin?: boolean }) {
+  const lastStep = browserDemo ? 2 : 3;
   const program = new URLSearchParams(location.search).get("program");
   const sample = scenarios.find((item) => item.type === program);
   const initial = sample?.type ?? "Youth program";
@@ -563,7 +580,7 @@ export function Start({ signin = false }: { signin?: boolean }) {
             e.preventDefault();
             if (busy) return;
             fail("");
-            if (step < 3) {
+            if (step < lastStep) {
               window.scrollTo(0, 0);
               move(step + 1);
               return;
@@ -576,7 +593,7 @@ export function Start({ signin = false }: { signin?: boolean }) {
                 signin ? fields : { ...fields, workspace: s },
                 true,
               );
-              location.assign("/w/" + slug + "/");
+              location.assign(sitePath("/w/" + slug + "/"));
             } catch (err) {
               fail((err as Error).message);
               wait(false);
@@ -586,11 +603,11 @@ export function Start({ signin = false }: { signin?: boolean }) {
           {!signin && (
             <div className="stepHead">
               <span>
-                Step {step} of 3 ·{" "}
+                Step {step} of {lastStep} ·{" "}
                 {["Organization", "Branding", "Account"][step - 1]}
               </span>
               <div>
-                {[1, 2, 3].map((i) => (
+                {[1, 2, 3].slice(0, lastStep).map((i) => (
                   <i key={i} className={i <= step ? "done" : ""} />
                 ))}
               </div>
@@ -600,8 +617,9 @@ export function Start({ signin = false }: { signin?: boolean }) {
             <>
               <h1>Who’s gathering?</h1>
               <p>
-                Start with the kind of program you run most often. You can
-                change these settings anytime.
+                {browserDemo
+                  ? "Try a program in this browser with fictional details. No account needed."
+                  : "Start with the kind of program you run most often. You can change these settings anytime."}
               </p>
               <label>
                 Organization name
@@ -844,23 +862,32 @@ export function Start({ signin = false }: { signin?: boolean }) {
                 ? "Please wait…"
                 : signin
                   ? "Sign in"
-                  : step === 3
-                    ? "Create workspace"
+                  : step === lastStep
+                    ? browserDemo
+                      ? "Create practice workspace"
+                      : "Create workspace"
                     : "Continue"}
               <ArrowRight />
             </button>
           </div>
-          <p className="authFoot">
-            {signin ? "New to Roster? " : "Already have an account? "}
-            <a href={signin ? "/start" : "/signin"}>
-              {signin ? "Get started" : "Sign in"}
-            </a>
-          </p>
+          {browserDemo ? (
+            <p className="authFoot">
+              Practice only · Saved in this browser for an hour after your last
+              activity. Use fictional records.
+            </p>
+          ) : (
+            <p className="authFoot">
+              {signin ? "New to Roster? " : "Already have an account? "}
+              <a href={signin ? "/start" : "/signin"}>
+                {signin ? "Get started" : "Sign in"}
+              </a>
+            </p>
+          )}
         </form>
       </div>
       {step !== 2 ? (
         <div className="gardenPoster" aria-hidden="true">
-          <img src="/garden.webp" alt="" />
+          <img src={import.meta.env.BASE_URL + "garden.webp"} alt="" />
         </div>
       ) : (
         <div id="sample" className="previewCol" style={theme(s)}>

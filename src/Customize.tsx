@@ -18,6 +18,8 @@ import QRCode from "qrcode";
 import {
   base,
   publicPath,
+  browserDemo,
+  sitePath,
   fmt,
   time,
   useApp,
@@ -485,7 +487,10 @@ export function Customize() {
                     onClick={() => change({ experience: v })}
                   >
                     {v === "Illustrated" ? (
-                      <img src="/garden.webp" alt="" />
+                      <img
+                        src={import.meta.env.BASE_URL + "garden.webp"}
+                        alt=""
+                      />
                     ) : (
                       <span aria-hidden="true" className="ledgerSample">
                         <i />
@@ -787,13 +792,17 @@ export function Share() {
   const embed =
     '<iframe title="Upcoming events" src="' +
     location.origin +
-    (base === "/app" ? "" : base) +
-    '/embed" width="100%" height="640" style="border:0"></iframe>';
+    sitePath((base === "/app" ? "" : base) + "/embed") +
+    '" width="100%" height="640" style="border:0"></iframe>';
   return (
     <>
       <Title
         title="Share & embed"
-        sub="Connect your website to your live public calendar."
+        sub={
+          browserDemo
+            ? "Practice only. These links preview your calendar in this browser. Install Roster on a server to share with other devices."
+            : "Connect your website to your live public calendar."
+        }
       />
       <div className="panel stack">
         <h2>Public page</h2>

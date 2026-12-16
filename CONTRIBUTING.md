@@ -11,7 +11,7 @@ Start with the nonprofit's task. Include a short example using fictional people 
 
 ## Review guide
 
-Follow the typed commands in `server/store.ts` for writes. Validate inputs and enforce permissions and capacity on the server. Each transaction must either complete with its audit entry or roll back. Add regression tests for report math, retries, visibility and changes to existing data. Keep staff drill-downs separate from public and aggregate projections.
+Follow the typed commands in `server/workspace.ts` for writes. Validate inputs and enforce permissions and capacity on the server. Each transaction must either complete with its audit entry or roll back. Add regression tests for report math, retries, visibility and changes to existing data. Keep staff drill-downs separate from public and aggregate projections.
 
 Use native controls, accessible names, keyboard navigation, narrow layouts and readable colors. Test a long translated label and a blank workspace. Document operational changes, including any restore steps.
 
@@ -22,6 +22,7 @@ Keep real records, secrets, private repository links and production exports out 
 - `src/model.ts` contains shared schemas and attendance calculations.
 - `src/exports.ts` builds aggregate tables for Excel and CSV.
 - `src/main.tsx` contains the application shell, staff session and counter. Other screens live alongside it.
+- `server/workspace.ts` implements the commands shared between the Node SQLite store and the static demo in `src/browserDemo.ts`.
 - `server/index.ts` handles HTTP boundaries, workspace routing and asset serving.
 - `server/accounts.ts` creates owner accounts, verifies passwords and issues scoped sessions.
 - `server/backup.ts` supports snapshot creation and recovery.
