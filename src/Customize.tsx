@@ -1,4 +1,4 @@
-import { Highlights, Landscape } from "./Home.tsx";
+import { Snapshot, Landscape } from "./Home.tsx";
 import { useState, useEffect } from "react";
 import {
   Plus,
@@ -13,8 +13,6 @@ import {
   CalendarDays,
   Clock3,
   Activity,
-  LayoutDashboard,
-  Mountain,
 } from "lucide-react";
 import QRCode from "qrcode";
 import {
@@ -93,16 +91,20 @@ function DashboardPreview({ s }: { s: Settings }) {
   ).length;
   return (
     <div className="boardPreview stack">
-      <div className={s.experience === "Illustrated" ? "hero" : "between"}>
+      <div
+        className={
+          s.experience === "Illustrated" ? "hero gardenHero" : "between"
+        }
+      >
         {s.experience === "Illustrated" && <Landscape />}
         <div>
           <h3>
-            {fmt(today, { weekday: "long", month: "long", day: "numeric" })}
+            {fmt(today, { weekday: "short", month: "short", day: "numeric" })}
           </h3>
           <small>{schedule.length} scheduled today</small>
         </div>
       </div>
-      {s.widgets.includes("Highlights") && <Highlights settings={s} preview />}
+      {s.widgets.includes("Highlights") && <Snapshot settings={s} preview />}
       {pending > 0 && (
         <div className="panel between">
           <b>Needs attention</b>
@@ -160,7 +162,14 @@ export function Customize() {
     ),
     [rev, revision] = useState(data.revision!);
   const [publishing, setPublishing] = useState(false);
-  const dirty = JSON.stringify(s) !== JSON.stringify(data.settings);
+  const [published, setPublished] = useState(data.settings);
+  const dirty = JSON.stringify(s) !== JSON.stringify(published);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   const change = (patch: Partial<Settings>) =>
     set((current) => ({ ...current, ...patch }));
   const metricName = (i: number) => (i === 8 ? s.count : measuresList[i]);
@@ -267,6 +276,7 @@ export function Customize() {
   return (
     <form
       className="editor"
+      data-unsaved={dirty}
       onSubmit={async (e) => {
         e.preventDefault();
         if (!dirty || publishing) return;
@@ -276,8 +286,10 @@ export function Customize() {
             { type: "settings", settings: s, revision: rev },
             "Changes published",
           )
-        )
+        ) {
           revision(rev + 1);
+          setPublished(s);
+        }
         setPublishing(false);
       }}
     >
@@ -285,9 +297,11 @@ export function Customize() {
         <div>
           <h1>Customize</h1>
           <p role="status">
-            {dirty
-              ? "Unpublished changes"
-              : "Publish to update your workspace and public page."}
+            {publishing
+              ? "Publishing changes…"
+              : dirty
+                ? "Unpublished changes · Publish to update all edited tabs."
+                : "No pending changes. Edit a setting to preview it."}
           </p>
         </div>
         <div className="row editorActions">
@@ -308,7 +322,7 @@ export function Customize() {
                   <Confirm
                     title="Discard unpublished changes?"
                     detail="This resets every tab to the last published version."
-                    action={() => set(data.settings)}
+                    action={() => set(published)}
                   />,
                 )
               }
@@ -372,9 +386,15 @@ export function Customize() {
                   accept="image/png,image/jpeg,image/webp"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
+                    e.target.value = "";
                     if (!file) return;
-                    if (file.size > 400000)
-                      return toast("Choose a logo under 400 KB");
+                    if (
+                      file.size > 400000 ||
+                      !["image/png", "image/jpeg", "image/webp"].includes(
+                        file.type,
+                      )
+                    )
+                      return toast("Choose a PNG, JPEG or WebP under 400 KB.");
                     const r = new FileReader();
                     r.onload = () => change({ logo: String(r.result) });
                     r.readAsDataURL(file);
@@ -408,6 +428,9 @@ export function Customize() {
                   ["#242627", "#f4edcf"],
                 ].map(([primary, secondary]) => (
                   <button
+                    aria-pressed={
+                      s.primary === primary && s.secondary === secondary
+                    }
                     className="swatch"
                     type="button"
                     aria-label={"Use palette " + primary}
@@ -451,7 +474,7 @@ export function Customize() {
           {tab === "Dashboard" && (
             <>
               <h3>Dashboard style</h3>
-              <div className="pair">
+              <div className="pair styles">
                 {(["Professional", "Illustrated"] as const).map((v) => (
                   <button
                     type="button"
@@ -460,8 +483,19 @@ export function Customize() {
                     className={s.experience === v ? "active" : ""}
                     onClick={() => change({ experience: v })}
                   >
-                    {v === "Professional" ? <LayoutDashboard /> : <Mountain />}
-                    {v}
+                    {v === "Illustrated" ? (
+                      <img src="/garden.webp" alt="" />
+                    ) : (
+                      <span aria-hidden="true" className="ledgerSample">
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                    )}
+                    <span className="row">
+                      {v}
+                      {s.experience === v && <Check />}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -490,6 +524,7 @@ export function Customize() {
                   <div className="row">
                     <select
                       className="grow"
+                      aria-describedby={"metricHelp" + i}
                       aria-label={"Metric " + (i + 1)}
                       value={metric}
                       onChange={(e) => {
@@ -536,7 +571,7 @@ export function Customize() {
                       <X />
                     </button>
                   </div>
-                  <small>{definitions[metric]}</small>
+                  <small id={"metricHelp" + i}>{definitions[metric]}</small>
                 </div>
               ))}
               {s.metrics.length < 4 && (
@@ -559,8 +594,8 @@ export function Customize() {
               )}
               <h3>Sections</h3>
               <p>
-                Choose the sections your team sees. Pending applications stay
-                visible.
+                Highlights and recent activity are for admins. Pending
+                applications always stay visible.
               </p>
               <div className="options">
                 {widgets.map((w) => (

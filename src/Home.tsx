@@ -10,7 +10,7 @@ import {
   Plus,
   ClipboardCheck,
   ArrowUpRight,
-  Activity as Pulse,
+  Check,
 } from "lucide-react";
 import {
   day,
@@ -18,6 +18,7 @@ import {
   meetings,
   report,
   rangeStart,
+  ranges,
   type Meeting,
   type Settings,
 } from "./model.ts";
@@ -25,81 +26,9 @@ import { Art, useApp, fmt, time, Empty } from "./ui.tsx";
 import { EventForm } from "./Programs.tsx";
 
 export function Landscape() {
-  return (
-    <svg
-      className="landscape"
-      viewBox="0 0 520 170"
-      fill="none"
-      aria-hidden="true"
-    >
-      <circle cx="346" cy="78" r="48" fill="#ffcb65" />
-      <path
-        fill="#fff"
-        opacity=".85"
-        d="M132 56q3-10 17-9 10-21 32 0 15-2 19 9zm255-18q3-9 12-8 9-20 25-2 17-4 23 10z"
-      />
-      <path
-        d="M218 36q9-2 13 6 1-9 12-11M253 50q6-1 10 4 1-7 8-8M303 22q5 0 8 4 2-6 7-6"
-        stroke="#234b40"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      <path fill="#add6ab" d="M30 170Q170 66 295 102T540 52V180Z" />
-      <path fill="#75b793" d="M110 176Q385 142 540 60V180Z" />
-      <path fill="#558f6e" d="M0 175Q135 80 370 172Z" />
-      <g stroke="#234a3b" strokeWidth="2" strokeLinejoin="round">
-        <path fill="#fff3ce" d="M282 135V94l38-26 39 26v42z" />
-        <path fill="#f19169" d="M359 94h68v42h-68z" />
-        <path fill="#c96745" d="M320 68h67l48 29h-75z" />
-        <path fill="#fff6d9" d="M341 80V57h19v23z" />
-        <path
-          fill="#294f43"
-          d="M271 98l49-36 47 36h-9l-38-27-40 27zM313 137v-23q9-13 17 0v23z"
-        />
-        <circle cx="321" cy="93" r="5" fill="#93cabb" />
-        {[291, 341, 371, 392, 411].map((x) => (
-          <rect key={x} x={x} y="108" width="9" height="13" fill="#95caba" />
-        ))}
-      </g>
-      {[
-        [215, 129, 1],
-        [255, 141, 0.68],
-        [461, 133, 1.32],
-        [502, 132, 0.95],
-        [134, 152, 0.64],
-      ].map(([x, y, s]) => (
-        <g
-          key={x}
-          transform={"translate(" + x + " " + y + ") scale(" + s + ")"}
-        >
-          <path
-            fill={x === 255 || x === 502 ? "#84ab4f" : "#23664f"}
-            d="M-24-28Q-23-82 0-82t24 54Q23-9 0-9t-24-19"
-          />
-          <path
-            d="M0 5v-61m0 34-12-15m12 5 12-16"
-            stroke="#153e33"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-        </g>
-      ))}
-      <path fill="#a2c857" d="M66 175Q327 93 530 146V180Z" />
-      <path
-        fill="#ffe6b5"
-        d="M316 129q-79 6-64 20t-45 28h86q20-12-3-24t42-24Z"
-      />
-      <path
-        fill="#22644b"
-        d="M294 175Q411 130 526 123v54zM58 175q60-42 169 0z"
-      />
-      {[371, 414, 424, 464, 180, 196, 491, 500].map((x, i) => (
-        <circle key={x} cx={x} cy={162 - (i % 3) * 5} r="2.7" fill="#ffe794" />
-      ))}
-    </svg>
-  );
+  return <img className="landscape" src="/garden.webp" alt="" />;
 }
-export function Highlights({
+function Highlights({
   settings,
   preview = false,
 }: {
@@ -114,7 +43,8 @@ export function Highlights({
     data,
     (m) => m.date >= from && m.date <= today,
   );
-  const buckets = Array.from({ length: 12 }, () => 0);
+  const days = (Date.parse(today) - Date.parse(from)) / 86400000 + 1;
+  const intervals = Math.min(days, 14);
   return (
     <div
       className="stats"
@@ -133,12 +63,12 @@ export function Highlights({
           CalendarDays,
           Plus,
         ][i];
-        const counts = buckets.slice();
+        const counts = Array<number>(intervals).fill(0);
         // Unique people can attend in more than one interval.
         const seen = new Set<string>();
         for (const r of i === 0 ? measures[1].rows : metric.rows) {
           const index = Math.floor(
-            (12 * (Date.parse(r.meeting.date) - Date.parse(from))) /
+            (intervals * (Date.parse(r.meeting.date) - Date.parse(from))) /
               (Date.parse(today) - Date.parse(from) + 86400000),
           );
           if (i === 0) {
@@ -172,21 +102,25 @@ export function Highlights({
             <strong>
               {records.length ? metric.value.toLocaleString("en-US") : "—"}
             </strong>
-            <span>{s.range}</span>
+            {s.experience === "Illustrated" && <span>{s.range}</span>}
             {s.experience === "Professional" &&
               records.length > 0 &&
               s.range !== "Today" && (
-                <svg className="spark" viewBox="0 0 82 30" aria-hidden="true">
+                <svg
+                  className="spark"
+                  viewBox={`0 0 ${intervals * 6 - 2} 30`}
+                  aria-hidden="true"
+                >
                   {counts.map((v, j) => (
                     <rect
                       key={j}
-                      x={j * 7}
+                      x={j * 6}
                       y={28 - (26 * v) / max}
-                      width="4.5"
+                      width="4"
                       rx="1"
                       height={2 + (26 * v) / max}
                       fill="currentColor"
-                      opacity={v ? 0.65 : 0.14}
+                      opacity={v ? (j === intervals - 1 ? 1 : 0.55) : 0.14}
                     />
                   ))}
                 </svg>
@@ -197,48 +131,106 @@ export function Highlights({
     </div>
   );
 }
-export function Schedule({ items }: { items: Meeting[] }) {
+export function Snapshot({
+  settings,
+  preview = false,
+}: {
+  settings: Settings;
+  preview?: boolean;
+}) {
+  const [range, setRange] = useState(settings.range);
+  if (settings.experience === "Illustrated")
+    return <Highlights settings={settings} preview={preview} />;
+  return (
+    <section className="snapshot">
+      <div className="between">
+        <h2>Program snapshot</h2>
+        {preview ? (
+          <small>{settings.range}</small>
+        ) : (
+          <select
+            aria-label="Reporting period"
+            value={range}
+            onChange={(e) => setRange(e.target.value as Settings["range"])}
+          >
+            {ranges.map((r) => (
+              <option key={r}>{r}</option>
+            ))}
+          </select>
+        )}
+      </div>
+      <Highlights
+        settings={preview ? settings : { ...settings, range }}
+        preview={preview}
+      />
+    </section>
+  );
+}
+export function Schedule({
+  items,
+  agenda = false,
+}: {
+  items: Meeting[];
+  agenda?: boolean;
+}) {
   const { data, go } = useApp();
   return items.length ? (
     <>
       {items.map((m) => {
         const visits = data.visits.filter((v) => v.session === m.id),
           present = visits.filter((v) => v.status === "Present").length;
-        const total = data.registrations.filter(
+        const roster = data.registrations.filter(
           (r) => r.event === m.event.id && r.status === "Confirmed",
-        ).length;
+        );
+        const marked = new Set(visits.map((v) => v.person));
+        const completed =
+          roster.length > 0 && roster.every((r) => marked.has(r.person));
+        const registered = new Set(roster.map((r) => r.person));
+        const guests = visits.some(
+          (v) => !v.person || !registered.has(v.person),
+        );
+        const count = !visits.length
+          ? roster.length
+          : guests
+            ? present
+            : present + " / " + roster.length;
+        const unit = visits.length ? "present" : "registered";
         return (
           <button
             className="schedule line"
             key={m.id}
             onClick={() => go("/check-in/" + m.id)}
           >
-            <Art event={m.event} />
+            {agenda ? (
+              <time className="sessionTime" dateTime={m.time}>
+                {time(m.time)}
+              </time>
+            ) : (
+              <Art event={m.event} />
+            )}
             <div className="grow">
               <b>{m.event.title}</b>
               <small>
-                <Clock3 />
-                {time(m.time)} <span>·</span> {m.event.location}
+                {!agenda && (
+                  <>
+                    <Clock3 />
+                    {time(m.time)} <span>·</span>
+                  </>
+                )}{" "}
+                {m.event.location}
                 <span className="mobileAttendance">
-                  ·{" "}
-                  {visits.length
-                    ? present + " / " + total + " present"
-                    : total + " registered"}
+                  · {count} {unit}
                 </span>
               </small>
             </div>
             <span className="peopleCount">
-              <Users />
-              {visits.length ? present + " / " + total : total}
+              {!agenda && <Users />}
+              {count}
+              {agenda && <small>{unit}</small>}
             </span>
-            <span
-              className={
-                visits.length && visits.length >= total ? "pill" : "check"
-              }
-            >
-              {visits.length && visits.length >= total
-                ? "Completed"
-                : "Check in"}
+            <span className={completed ? "pill" : "check"}>
+              {agenda && completed && <Check />}
+              {completed ? "Completed" : "Check in"}
             </span>
           </button>
         );
@@ -291,6 +283,7 @@ export function Calendar({
           .map((d) => (
             <button
               aria-label={d}
+              aria-pressed={d === value}
               key={d}
               className={
                 (d === value ? "selected " : d === day() ? "today " : "") +
@@ -315,6 +308,18 @@ export function Home() {
   const selected = items.filter((m) => m.date === date),
     next = items.find((m) => m.date > date);
   const admin = data.role === "Admin";
+  const sessionsToday = items.filter((m) => m.date === day());
+  const checkedIn = sessionsToday.reduce(
+    (n, m) =>
+      n +
+      data.visits.filter((v) => v.session === m.id && v.status === "Present")
+        .length,
+    0,
+  );
+  const requests = new Map<string, number>();
+  for (const r of pending)
+    requests.set(r.event, (requests.get(r.event) ?? 0) + 1);
+  const professional = s.experience === "Professional";
   return (
     <>
       {s.experience === "Professional" ? (
@@ -325,19 +330,7 @@ export function Home() {
             </h1>
             <p>
               {items.length
-                ? items.filter((m) => m.date === day()).length +
-                  " scheduled · " +
-                  items
-                    .filter((m) => m.date === day())
-                    .reduce(
-                      (n, m) =>
-                        n +
-                        data.visits.filter(
-                          (v) => v.session === m.id && v.status === "Present",
-                        ).length,
-                      0,
-                    ) +
-                  " checked in today"
+                ? `${sessionsToday.length} ${sessionsToday.length === 1 ? "session" : "sessions"} scheduled · ${checkedIn} checked in today`
                 : "Your workspace is ready"}
             </p>
           </div>
@@ -362,7 +355,7 @@ export function Home() {
           )}
         </header>
       ) : (
-        <div className="hero">
+        <div className="hero gardenHero">
           <Landscape />
           <div>
             <div className="dateLabel">
@@ -424,11 +417,11 @@ export function Home() {
           </div>
         </div>
       )}
-      {admin && s.widgets.includes("Highlights") && <Highlights settings={s} />}
+      {admin && s.widgets.includes("Highlights") && <Snapshot settings={s} />}
       <div className="columns homeSections">
         <div className="stack">
           {s.widgets.includes("Schedule") && (
-            <div className="panel list">
+            <div className="panel list agenda">
               <div className="between">
                 <h2>
                   {date === day() ? "Today’s schedule" : fmt(date)}{" "}
@@ -443,7 +436,7 @@ export function Home() {
                   {date === day() ? "View all" : "Today"} <ArrowRight />
                 </button>
               </div>
-              <Schedule items={selected} />
+              <Schedule items={selected} agenda={professional} />
               {!selected.length && next && (
                 <button onClick={() => set(next.date)}>
                   Next session · {fmt(next.date)}
@@ -452,11 +445,10 @@ export function Home() {
             </div>
           )}
           {admin && s.widgets.includes("Recent activity") && (
-            <div className="panel list">
+            <div className="panel list history">
               <h2>Recent activity</h2>
               {data.history.slice(0, 4).map((h) => (
                 <div className="line" key={h.id}>
-                  <Pulse />
                   <div className="grow">
                     {h.summary}
                     <small>
@@ -479,7 +471,7 @@ export function Home() {
               <h3>
                 Needs attention <sup>{pending.length}</sup>
               </h3>
-              {[...new Set(pending.map((r) => r.event))].map((id) => (
+              {[...requests].map(([id, count]) => (
                 <button
                   key={id}
                   className="line"
@@ -488,11 +480,7 @@ export function Home() {
                   <span className="grow">
                     {data.events.find((e) => e.id === id)?.title}
                     <small>
-                      {pending.filter((r) => r.event === id).length}{" "}
-                      {pending.filter((r) => r.event === id).length === 1
-                        ? "signup"
-                        : "signups"}{" "}
-                      to review
+                      {count} {count === 1 ? "signup" : "signups"} to review
                     </small>
                   </span>
                   <ArrowUpRight />

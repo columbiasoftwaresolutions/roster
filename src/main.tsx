@@ -502,6 +502,12 @@ function App() {
     }
   }
   function go(path: string) {
+    if (
+      document.querySelector('form[data-unsaved="true"]') &&
+      !path.startsWith("/customize") &&
+      !confirm("Discard unpublished changes and leave Customize?")
+    )
+      return;
     history.pushState({}, "", base + path);
     route(path);
     modal(null);
