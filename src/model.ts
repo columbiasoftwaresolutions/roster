@@ -19,6 +19,24 @@ export const widgets = [
   "Calendar",
   "Recent activity",
 ] as const;
+export const measuresList = [
+  "Unique attendees",
+  "Total visits",
+  "Sessions held",
+  "Contact hours",
+  "Anonymous visits",
+  "Late arrivals",
+  "Repeat attendees",
+  "Events attended",
+  "Count",
+] as const;
+export const ranges = [
+  "Today",
+  "Last 7 days",
+  "Last 30 days",
+  "This month",
+  "This year",
+] as const;
 export const settings = z.object({
   name: label,
   logo: z
@@ -44,6 +62,14 @@ export const settings = z.object({
   session: label,
   count: label,
   fields: z.array(field).max(40),
+  experience: z.enum(["Professional", "Illustrated"]).default("Professional"),
+  range: z.enum(ranges).default("Last 30 days"),
+  metrics: z
+    .array(z.number().int().min(0).max(8))
+    .min(1)
+    .max(4)
+    .refine((values) => new Set(values).size === values.length)
+    .default([0, 1, 2, 3]),
   widgets: z.array(z.enum(widgets)).max(4),
   kiosk: z.boolean(),
   household: z.boolean(),
@@ -68,6 +94,9 @@ export const defaults: Settings = {
   count: "Meals",
   fields: [],
   widgets: [...widgets],
+  experience: "Professional",
+  range: "Last 30 days",
+  metrics: [0, 1, 2, 3],
   kiosk: true,
   household: true,
   waitlist: true,
@@ -313,4 +342,19 @@ export function report(
       },
     ],
   };
+}
+
+export function rangeStart(range: Settings["range"], today = day()) {
+  switch (range) {
+    case "Today":
+      return today;
+    case "Last 7 days":
+      return shift(today, -6);
+    case "This month":
+      return today.slice(0, 7) + "-01";
+    case "This year":
+      return today.slice(0, 4) + "-01-01";
+    default:
+      return shift(today, -29);
+  }
 }

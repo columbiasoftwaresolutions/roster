@@ -48,9 +48,14 @@ export const time = (s: string) =>
     hour: "numeric",
     minute: "2-digit",
   });
-export async function api(path: string, body?: unknown) {
+export const base =
+  location.pathname.match(/^\/(?:w\/[a-z0-9-]+|demo|app)(?=\/|$)/)?.[0] || "";
+export const workspacePath = () => location.pathname.slice(base.length) || "/";
+export const apiBase = "/api" + (base === "/app" ? "" : base);
+export const publicPath = (base === "/app" ? "" : base) + "/join";
+export async function api(path: string, body?: unknown, global = false) {
   const r = await fetch(
-    "/api/" + path,
+    (global ? "/api" : apiBase) + "/" + path,
     body
       ? {
           method: "POST",

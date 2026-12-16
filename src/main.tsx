@@ -27,6 +27,10 @@ import "@fontsource/lora/700.css";
 import "./style.css";
 import {
   Context,
+  base,
+  workspacePath,
+  apiBase,
+  publicPath,
   Dialog,
   useApp,
   Title,
@@ -57,7 +61,7 @@ function Settings() {
             ? "This local demo uses fictional data and opens without a password. Do not enter real information."
             : "Admins manage the workspace. Facilitators can record attendance and see roster names. Set staff passwords on the server."}
         </p>
-        <a className="button" href="/api/export" download>
+        <a className="button" href={apiBase + "/export"} download>
           Download workspace data
         </a>
         <small>
@@ -396,6 +400,9 @@ function Workspace({ path }: { path: string }) {
             <div className="demo">
               <i />
               Demo workspace<small>Fictional data only</small>
+              <a href="/start" className="button" style={{ marginTop: 10 }}>
+                Create workspace <ArrowUpRight />
+              </a>
             </div>
           )}
           <div className="row">
@@ -421,7 +428,7 @@ function Workspace({ path }: { path: string }) {
                   )
                     return;
                   await api("logout", {});
-                  location.reload();
+                  location.assign("/");
                 }}
               >
                 <LogOut />
@@ -446,7 +453,7 @@ function Workspace({ path }: { path: string }) {
             <kbd>⌘ K</kbd>
           </button>
           <span className="separator" />
-          <a href="/join" target="_blank" className="publicLink">
+          <a href={publicPath} target="_blank" className="publicLink">
             Public page <ArrowUpRight />
           </a>
         </div>
@@ -460,7 +467,7 @@ function Workspace({ path }: { path: string }) {
 function App() {
   const [data, set] = useState<Data>(),
     [error, fail] = useState(""),
-    [path, route] = useState(location.pathname + location.search),
+    [path, route] = useState(workspacePath() + location.search),
     [content, modal] = useState<React.ReactNode>(null),
     [message, toast] = useState("");
   const latest = useRef(0);
@@ -478,7 +485,7 @@ function App() {
     }
   }
   function go(path: string) {
-    history.pushState({}, "", path);
+    history.pushState({}, "", base + path);
     route(path);
     modal(null);
     window.scrollTo(0, 0);
@@ -486,7 +493,7 @@ function App() {
   useEffect(() => {
     refresh().catch((e) => fail(e.message));
     window.onpopstate = () => {
-      route(location.pathname + location.search);
+      route(workspacePath() + location.search);
       modal(null);
     };
   }, []);
@@ -506,6 +513,15 @@ function App() {
       return false;
     }
   }
+  if (!data && error && base.startsWith("/w/"))
+    return error === "Sign in" ? (
+      <Start signin />
+    ) : (
+      <div className="panel login">
+        <Failure error={error} />
+        <a href="/">Return home</a>
+      </div>
+    );
   if (!data)
     return error ? (
       <form
@@ -528,7 +544,7 @@ function App() {
         </label>
         <Failure error={error === "Sign in" ? "" : error} />
         <button className="primary">Sign in</button>
-        <a href="/join">Public events →</a>
+        <a href={publicPath}>Public events →</a>
       </form>
     ) : null;
   const notice = message && (
@@ -541,7 +557,14 @@ function App() {
   );
   return (
     <Context.Provider value={{ data, go, save, modal, toast, refresh }}>
-      <div style={theme(data.settings)}>
+      <div
+        className={
+          data.settings.experience === "Illustrated"
+            ? "illustrated"
+            : "professional"
+        }
+        style={theme(data.settings)}
+      >
         <Workspace path={path} />
         {content ? (
           <Dialog close={() => modal(null)}>
@@ -555,9 +578,14 @@ function App() {
     </Context.Provider>
   );
 }
-const [, root, link] = location.pathname.split("/");
+import { Landing, Start } from "./Landing.tsx";
+const [, root, link] = workspacePath().split("/");
 createRoot(document.getElementById("root")!).render(
-  root === "join" || root === "embed" ? (
+  !base && root === "" ? (
+    <Landing />
+  ) : !base && ["start", "signin"].includes(root) ? (
+    <Start signin={root === "signin"} />
+  ) : root === "join" || root === "embed" ? (
     <Public link={link} embed={root === "embed"} />
   ) : (
     <App />

@@ -1,3 +1,4 @@
+import { publicPath } from "./ui.tsx";
 import { useState, useEffect } from "react";
 import { type PublicData, day } from "./model.ts";
 import {
@@ -49,7 +50,7 @@ export function Public({ link, embed }: { link?: string; embed: boolean }) {
   return (
     <main className="public" style={theme(s)}>
       {!embed && (
-        <a href="/join">
+        <a href={publicPath}>
           <Logo s={s} />
         </a>
       )}
@@ -63,7 +64,7 @@ export function Public({ link, embed }: { link?: string; embed: boolean }) {
               Your {e.access === "Application" ? "application" : "signup"} for{" "}
               {e.title} was received. Contact {s.name} to confirm your place.
             </p>
-            <a className="button" href="/join">
+            <a className="button" href={publicPath}>
               Browse more events
             </a>
           </div>
@@ -177,7 +178,7 @@ export function Public({ link, embed }: { link?: string; embed: boolean }) {
               <a
                 key={e.id}
                 className="panel card"
-                href={"/join/" + e.id}
+                href={publicPath + "/" + e.id}
                 target={embed ? "_blank" : "_self"}
                 rel="noopener"
               >

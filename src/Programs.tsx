@@ -1,3 +1,4 @@
+import { publicPath } from "./ui.tsx";
 import { useState } from "react";
 import { Plus, Copy, ArrowRight, CalendarDays, Trash2 } from "lucide-react";
 import {
@@ -339,7 +340,7 @@ export function Programs({ id }: { id?: string }) {
               ))}
             </select>
             {["Link only", "Public"].includes(e.visibility) && (
-              <CopyButton value={location.origin + "/join/" + e.id} />
+              <CopyButton value={location.origin + publicPath + "/" + e.id} />
             )}
           </>
         )}

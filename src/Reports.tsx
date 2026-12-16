@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
 import { Title, useApp, Empty, fmt } from "./ui.tsx";
-import { report, day, shift, inScope } from "./model.ts";
+import { report, day, rangeStart, ranges, inScope } from "./model.ts";
 import {
   sheets,
   writeAttendanceCsv,
@@ -10,7 +10,13 @@ import {
 export function Reports({ id }: { id?: string }) {
   const { data, go } = useApp(),
     s = data.settings;
-  const [from, start] = useState(shift(day(), -29)),
+  const [from, start] = useState(
+      rangeStart(
+        ranges.find(
+          (v) => v === new URLSearchParams(location.search).get("range"),
+        ) || "Last 30 days",
+      ),
+    ),
     [to, end] = useState(day()),
     [program, setProgram] = useState(""),
     [place, setPlace] = useState(""),

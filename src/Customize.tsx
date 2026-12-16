@@ -1,3 +1,4 @@
+import { base, publicPath } from "./ui.tsx";
 import { useState, useEffect } from "react";
 import {
   Plus,
@@ -18,9 +19,9 @@ import {
   Fields,
   blank,
 } from "./ui.tsx";
-import { widgets, type Settings } from "./model.ts";
+import { widgets, ranges, measuresList, type Settings } from "./model.ts";
 
-const recipes = {
+export const recipes = {
   "Youth program": {
     person: "Student",
     people: "Students",
@@ -57,7 +58,11 @@ const recipes = {
 export function Customize() {
   const { data, save, toast, modal } = useApp();
   const [s, set] = useState(data.settings),
-    [tab, select] = useState("Brand"),
+    [tab, select] = useState(
+      new URLSearchParams(location.search).get("tab") === "Dashboard"
+        ? "Dashboard"
+        : "Brand",
+    ),
     [rev, revision] = useState(data.revision!);
   const change = (patch: Partial<Settings>) => set({ ...s, ...patch });
   const text = (
@@ -250,7 +255,84 @@ export function Customize() {
           )}
           {tab === "Dashboard" && (
             <>
-              <h3>Overview</h3>
+              <h3>Dashboard style</h3>
+              <div className="pair">
+                {(["Professional", "Illustrated"] as const).map((v) => (
+                  <button
+                    type="button"
+                    key={v}
+                    className={s.experience === v ? "active" : ""}
+                    onClick={() => change({ experience: v })}
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+              <label>
+                Reporting period
+                <select
+                  value={s.range}
+                  onChange={(e) =>
+                    change({ range: e.target.value as Settings["range"] })
+                  }
+                >
+                  {ranges.map((r) => (
+                    <option key={r}>{r}</option>
+                  ))}
+                </select>
+              </label>
+              <h3>Highlight numbers</h3>
+              {s.metrics.map((metric, i) => (
+                <div className="row" key={i}>
+                  <select
+                    className="grow"
+                    aria-label={"Metric " + (i + 1)}
+                    value={metric}
+                    onChange={(e) => {
+                      const next = [...s.metrics],
+                        value = Number(e.target.value),
+                        old = next.indexOf(value);
+                      if (old >= 0) next[old] = metric;
+                      next[i] = value;
+                      change({ metrics: next });
+                    }}
+                  >
+                    {measuresList.map((name, j) => (
+                      <option key={j} value={j}>
+                        {j === 8 ? s.count : name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={s.metrics.length === 1}
+                    onClick={() =>
+                      change({ metrics: s.metrics.filter((m) => m !== metric) })
+                    }
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+              {s.metrics.length < 4 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    change({
+                      metrics: [
+                        ...s.metrics,
+                        measuresList.findIndex(
+                          (_, i) => !s.metrics.includes(i),
+                        ),
+                      ],
+                    })
+                  }
+                >
+                  <Plus />
+                  Add metric
+                </button>
+              )}
+              <h3>Sections</h3>
               <p>
                 Choose the sections your team sees. Pending applications stay
                 visible.
@@ -423,6 +505,20 @@ export function Customize() {
         </div>
         <div className="preview stack" style={theme(s)}>
           <small>Live preview</small>
+          {tab === "Dashboard" && (
+            <div className="panel stack">
+              <b>
+                {s.experience} · {s.range}
+              </b>
+              {s.widgets.includes("Highlights") &&
+                s.metrics.map((i) => (
+                  <div className="between" key={i}>
+                    {i === 8 ? s.count : measuresList[i]}
+                    <b>—</b>
+                  </div>
+                ))}
+            </div>
+          )}
           <div className="panel stack">
             <Logo s={s} />
             {tab === "Intake form" ? (
@@ -458,7 +554,7 @@ export function Customize() {
   );
 }
 export function Share() {
-  const url = location.origin + "/join",
+  const url = location.origin + publicPath,
     [qr, set] = useState("");
   useEffect(() => {
     QRCode.toDataURL(url, { width: 340 }).then(set);
@@ -466,6 +562,7 @@ export function Share() {
   const embed =
     '<iframe title="Upcoming events" src="' +
     location.origin +
+    (base === "/app" ? "" : base) +
     '/embed" width="100%" height="640" style="border:0"></iframe>';
   return (
     <>

@@ -121,7 +121,7 @@ export class Store {
     );
   }
   get settings(): Settings {
-    return JSON.parse(this.config[0].body);
+    return settings.parse(JSON.parse(this.config[0].body));
   }
   get waivers() {
     return this.all<Waiver>("select * from waivers order by rowid desc");
@@ -660,13 +660,15 @@ export class Store {
       throw e;
     }
   }
-  initialize(demo: boolean) {
+  initialize(demo: boolean, initial?: Settings) {
     if (this.config.length) return;
     this.db
       .prepare("insert into config(body) values(?)")
       .run(
         JSON.stringify(
-          demo ? defaults : { ...defaults, name: "Your organization" },
+          demo
+            ? defaults
+            : (initial ?? { ...defaults, name: "Your organization" }),
         ),
       );
     if (demo) seed(this);

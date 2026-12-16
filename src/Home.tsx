@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   ArrowRight,
+  SlidersHorizontal,
   ChevronLeft,
   ChevronRight,
   Users,
@@ -11,7 +12,14 @@ import {
   ArrowUpRight,
   Activity as Pulse,
 } from "lucide-react";
-import { day, shift, meetings, report, type Meeting } from "./model.ts";
+import {
+  day,
+  shift,
+  meetings,
+  report,
+  rangeStart,
+  type Meeting,
+} from "./model.ts";
 import { Art, useApp, fmt, time, Empty } from "./ui.tsx";
 import { EventForm } from "./Programs.tsx";
 
@@ -93,28 +101,74 @@ function Landscape() {
 function Highlights() {
   const { data, go } = useApp(),
     today = day();
+  const { settings: s } = data;
+  const from = rangeStart(s.range, today);
   const { measures, records } = report(
     data,
-    (m) => m.date >= shift(today, -29) && m.date <= today,
+    (m) => m.date >= from && m.date <= today,
   );
+  const buckets = Array.from({ length: 12 }, () => 0);
   return (
-    <div className="stats">
-      {measures.slice(0, 4).map((m, i) => {
-        const Icon = [Users, ClipboardCheck, CalendarDays, Clock3][i];
+    <div
+      className="stats"
+      style={{ "--n": s.metrics.length } as React.CSSProperties}
+    >
+      {s.metrics.map((i, slot) => {
+        const metric = measures[i];
+        const Icon = [
+          Users,
+          ClipboardCheck,
+          CalendarDays,
+          Clock3,
+          Users,
+          Clock3,
+          Users,
+          CalendarDays,
+          Plus,
+        ][i];
+        const counts = buckets.slice();
+        for (const r of metric.rows) {
+          const index = Math.floor(
+            (12 * (Date.parse(r.meeting.date) - Date.parse(from))) /
+              (Date.parse(today) - Date.parse(from) + 86400000),
+          );
+          counts[index] += i === 8 ? r.count : i === 3 ? r.meeting.minutes : 1;
+        }
+        const max = Math.max(1, ...counts);
         return (
           <button
-            key={m.label}
+            key={i}
             className="stat"
-            onClick={() => go("/reports/" + i)}
+            onClick={() =>
+              go("/reports/" + i + "?range=" + encodeURIComponent(s.range))
+            }
           >
             <div className="row">
-              <span className={"tile c" + i}>
+              <span className={"tile c" + slot}>
                 <Icon />
               </span>
-              {m.label}
+              {i === 8 ? s.count : metric.label}
             </div>
-            <strong>{records.length ? m.value : "—"}</strong>
-            <span>Last 30 days</span>
+            <strong>{records.length ? metric.value : "—"}</strong>
+            <span>{s.range}</span>
+            {s.experience === "Professional" &&
+              records.length > 0 &&
+              s.range !== "Today" && (
+                <svg className="spark" viewBox="0 0 82 30" aria-hidden="true">
+                  {counts.map((v, j) => (
+                    <rect
+                      key={j}
+                      x={j * 7}
+                      y={28 - (26 * v) / max}
+                      width="4.5"
+                      rx="1"
+                      height={2 + (26 * v) / max}
+                      fill="currentColor"
+                      opacity={v ? 0.65 : 0.14}
+                    />
+                  ))}
+                </svg>
+              )}
           </button>
         );
       })}
@@ -235,28 +289,36 @@ export function Home() {
   const admin = data.role === "Admin";
   return (
     <>
-      <div className="hero">
-        <Landscape />
-        <div>
-          <div className="dateLabel">
-            {fmt(day(), {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-            })}
+      {s.experience === "Professional" ? (
+        <header className="overviewHeading">
+          <div>
+            <h1>
+              {fmt(day(), { weekday: "long", month: "long", day: "numeric" })}
+            </h1>
+            <p>
+              {items.length
+                ? items.filter((m) => m.date === day()).length +
+                  " scheduled · " +
+                  items
+                    .filter((m) => m.date === day())
+                    .reduce(
+                      (n, m) =>
+                        n +
+                        data.visits.filter(
+                          (v) => v.session === m.id && v.status === "Present",
+                        ).length,
+                      0,
+                    ) +
+                  " checked in today"
+                : "Your workspace is ready"}
+            </p>
           </div>
-          <h1>
-            Good{" "}
-            {new Date().getHours() < 12
-              ? "morning"
-              : new Date().getHours() < 18
-                ? "afternoon"
-                : "evening"}
-            {data.demo ? ", Maya" : ""}!
-          </h1>
-          <div className="row">
-            {admin ? (
+          {admin ? (
+            <div className="row wrap">
+              <button onClick={() => go("/customize?tab=Dashboard")}>
+                <SlidersHorizontal />
+                Edit dashboard
+              </button>
               <button
                 className="primary"
                 onClick={() => modal(<EventForm start={date} />)}
@@ -264,23 +326,68 @@ export function Home() {
                 <Plus />
                 New event
               </button>
-            ) : (
-              <button className="primary" onClick={() => go("/check-in")}>
-                Take attendance <ArrowRight />
-              </button>
-            )}
+            </div>
+          ) : (
+            <button className="primary" onClick={() => go("/check-in")}>
+              Take attendance
+            </button>
+          )}
+        </header>
+      ) : (
+        <div className="hero">
+          <Landscape />
+          <div>
+            <div className="dateLabel">
+              {fmt(day(), {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </div>
+            <h1>
+              Good{" "}
+              {new Date().getHours() < 12
+                ? "morning"
+                : new Date().getHours() < 18
+                  ? "afternoon"
+                  : "evening"}
+              {data.demo ? ", Maya" : ""}!
+            </h1>
+            <div className="row">
+              {admin ? (
+                <button
+                  className="primary"
+                  onClick={() => modal(<EventForm start={date} />)}
+                >
+                  <Plus />
+                  New event
+                </button>
+              ) : (
+                <button className="primary" onClick={() => go("/check-in")}>
+                  Take attendance <ArrowRight />
+                </button>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
       {!items.length && admin && (
         <div className="panel">
-          <h2>Make this space yours</h2>
+          <h2>Set up your first program</h2>
           <p>
-            Choose a starting point, add your logo and publish your first event.
+            Create an event to open registration, or bring in a list of people
+            you already work with.
           </p>
-          <button onClick={() => go("/customize")}>
-            Set up workspace <ArrowRight />
-          </button>
+          <div className="row wrap" style={{ marginTop: 18 }}>
+            <button onClick={() => modal(<EventForm />)}>
+              Create an event <ArrowRight />
+            </button>
+            <button onClick={() => go("/people")}>Import people</button>
+            <button onClick={() => go("/customize")}>
+              Customize workspace
+            </button>
+          </div>
         </div>
       )}
       {admin && s.widgets.includes("Highlights") && <Highlights />}
