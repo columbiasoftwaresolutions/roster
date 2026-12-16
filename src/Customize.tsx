@@ -1,3 +1,4 @@
+import { EventForm } from "./Programs.tsx";
 import { Snapshot, Landscape } from "./Home.tsx";
 import { useState, useEffect } from "react";
 import {
@@ -18,7 +19,7 @@ import QRCode from "qrcode";
 import {
   publicPath,
   embedPath,
-  browserDemo,
+  nextSession,
   fmt,
   time,
   useApp,
@@ -782,51 +783,104 @@ export function Customize() {
     </form>
   );
 }
+const instructions = {
+  Squarespace:
+    "Add a Code block, choose HTML and paste the code. Leave Display Source off.",
+  Wix: "Choose Add Elements → Embed Code → Embed HTML. Enter the code, apply it and make the box tall enough to show the link.",
+  WordPress:
+    "Add a Custom HTML block and paste the code. If WordPress removes the calendar when you save, use the signup link instead.",
+  HTML: "Paste the code where the calendar should appear in the page body.",
+};
 export function Share() {
+  const { data, modal } = useApp();
+  const [platform, choose] = useState<keyof typeof instructions>("HTML");
+  const src = location.origin + embedPath;
+  const upcoming = data.events.some(
+    (e) => e.visibility === "Public" && nextSession(e),
+  );
   const url = location.origin + publicPath,
     [qr, set] = useState("");
   useEffect(() => {
     QRCode.toDataURL(url, { width: 340 }).then(set);
   }, []);
-  const embed =
-    '<iframe title="Upcoming events" src="' +
-    location.origin +
-    embedPath +
-    '" width="100%" height="640" style="border:0"></iframe>' +
-    `\n<a href="${url}" target="_blank" rel="noopener">Open registration in a new tab</a>`;
+  const embed = `<iframe title="Upcoming events" src="${src}" width="100%" height="640" style="border:0"></iframe>
+<a href="${url}" target="_blank" rel="noopener">Open registration in a new tab</a>`;
   return (
     <>
       <Title
         title="Share & embed"
         sub={
-          browserDemo
-            ? "Practice only. These links preview your calendar in this browser. Install Roster on a server to share with other devices."
-            : "Connect your website to your live public calendar."
+          data.demo
+            ? "Practice only. Use fictional details in this browser. Sharing across devices needs a hosted workspace."
+            : "Keep your website. Add a signup button or let visitors register right on the page."
         }
       />
+      {!upcoming && (
+        <div className="panel stack">
+          <h2>Your calendar is empty</h2>
+          <p>
+            Create an upcoming event with visibility set to Public so visitors
+            can find it.
+          </p>
+          <button onClick={() => modal(<EventForm />)}>Create an event</button>
+        </div>
+      )}
       <div className="panel stack">
-        <h2>Public page</h2>
+        <h2>Link a signup button</h2>
         <p>
-          Only events marked Public appear here. For a link-only event, copy its
-          link from the event screen.
+          Copy this address into a “Sign up” button on your website. It opens
+          your branded calendar of public events.
         </p>
-        <input readOnly value={url} />
+        <input aria-label="Public signup link" readOnly value={url} />
         <div className="row wrap">
           <CopyButton value={url} />
-          <a className="button" target="_blank" href={url}>
+          <a className="button" target="_blank" rel="noopener" href={url}>
             View page <ExternalLink />
           </a>
         </div>
       </div>
       <div className="panel stack">
-        <h2>Website embed</h2>
+        <h2>Embed the calendar</h2>
+        <label>
+          Website builder
+          <select
+            value={platform}
+            onChange={(e) =>
+              choose(e.target.value as keyof typeof instructions)
+            }
+          >
+            {Object.keys(instructions).map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+        </label>
         <p>
-          Paste this in a custom HTML block. Visitors can register right on your
-          site. Keep the link below the calendar for visitors who need a
-          separate tab.
+          {instructions[platform]} Keep the separate link in case the calendar
+          is blocked.
         </p>
-        <textarea readOnly value={embed} />
+        <textarea aria-label="Website embed code" readOnly value={embed} />
         <CopyButton value={embed} label="Copy embed code" />
+        <details>
+          <summary>Preview on an example website</summary>
+          <p>Submissions here go to your roster and can take a place.</p>
+          <div className="hero">
+            <Landscape />
+            <div>
+              <b>{data.settings.name}</b>
+              <h2>Join us</h2>
+            </div>
+          </div>
+          <iframe
+            title="Upcoming events"
+            src={src}
+            width="100%"
+            height="640"
+            style={{ border: 0 }}
+          />
+          <a href={url} target="_blank" rel="noopener">
+            Open registration in a new tab
+          </a>
+        </details>
       </div>
       <div className="panel stack">
         <h2>QR code</h2>

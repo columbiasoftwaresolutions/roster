@@ -1,5 +1,6 @@
 // Runs against a throwaway production build, including real sign-in and HTTP boundaries.
 import { chromium } from "playwright";
+import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -110,7 +111,12 @@ try {
   await label("Location").fill("Studio");
   await label("Places").fill("10");
   await button("Create event").click();
-  await page.getByText("Example workshop", { exact: true }).first().waitFor();
+  await page.waitForURL(base + "/share");
+  const snippet = await label("Website embed code").inputValue();
+  assert.equal(
+    (await fetch(base + "/settings/embed")).headers.get("x-frame-options"),
+    "DENY",
+  );
   const publicData = await (await fetch(api + "/public")).json();
   assert.equal(publicData.settings.name, "Fictional House");
   const event = publicData.events[0];
@@ -125,8 +131,27 @@ try {
   await guest.getByLabel("Email").fill("example@example.org");
   await guest.getByRole("button", { name: "Submit" }).click();
   await guest.getByText("Thank you, Demo Person!").waitFor();
+  // Use the actual snippet on a different site with no Roster session.
+  const site = createServer((_, res) => res.end(snippet)).listen(
+    0,
+    "127.0.0.1",
+  );
+  await once(site, "listening");
+  try {
+    await guest.goto("http://localhost:" + site.address().port);
+  } finally {
+    site.close();
+  }
+  assert.equal(await guest.locator("a").getAttribute("href"), base + "/join");
+  const frame = guest.frameLocator("iframe");
+  await frame.getByText("Example workshop").click();
+  await frame.getByLabel("Volunteer name").fill("Garden Visitor");
+  await frame.getByLabel("Email").fill("garden@example.org");
+  await frame.getByRole("button", { name: "Submit" }).click();
+  await frame.getByText("Thank you, Garden Visitor!").waitFor();
+  assert.ok((await staff()).people.some((p) => p.name === "Garden Visitor"));
   const results = await Promise.all(
-    Array.from({ length: 19 }, (_, i) =>
+    Array.from({ length: 18 }, (_, i) =>
       fetch(api + "/signup", {
         method: "POST",
         headers: { "content-type": "application/json", "X-Roster": "1" },

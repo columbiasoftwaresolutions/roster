@@ -71,7 +71,15 @@ export function EventForm({
           )
         ) {
           modal(null);
-          if (!editing) go("/programs");
+          if (
+            v.visibility === "Public" &&
+            dates.some((d) => d.date >= day()) &&
+            !data.events.some(
+              (e) => e.visibility === "Public" && nextSession(e),
+            )
+          )
+            go("/share");
+          else if (!editing) go("/programs");
         }
       }}
     >
