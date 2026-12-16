@@ -375,10 +375,13 @@
     display: none;
   }
   .sampleRail .logo {
+    min-width: 0;
     padding: 0;
   }
   .samplePeople {
     display: block;
+    flex: none;
+    max-width: 45%;
     overflow-wrap: anywhere;
     color: var(--ink);
     background: var(--wash);
@@ -729,7 +732,7 @@
 .workshopPhoto {
   height: 125px;
   margin: 18px 0;
-  background: url("/garden.webp") center 71% / cover;
+  background: url("/garden.webp") left 92% / 180% auto;
 }
 .marketing .workshop p {
   font-size: 15px;
@@ -773,6 +776,8 @@
 }
 .tryDemo {
   display: flex;
+  min-height: 44px;
+  text-align: center;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -1175,8 +1180,8 @@
     gap: 0;
   }
   .sampleTabs button {
-    font-size: 11px;
-    padding: 7px;
+    font-size: clamp(12px, 3.35vw, 14px);
+    padding: 7px 5px;
   }
   .sampleBody {
     padding: 14px;
@@ -1227,6 +1232,9 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  html:has(.marketing) {
+    scroll-behavior: smooth;
+  }
   .intro,
   .workshop,
   .signupCol form {

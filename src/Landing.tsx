@@ -92,6 +92,13 @@ function Sample({
     "1,580",
   ];
   const illustrated = s.experience === "Illustrated";
+  function attendance(i: number) {
+    if (scenarios[index]?.type === "Drop-in service")
+      return i ? "Drop-in" : "16 visits";
+    if (i) return [0, 24, 12][i] + " registered";
+    if (index === 0) return (extra ? "4" : "3") + " / 4 present";
+    return "16 / 18 present";
+  }
   return (
     <div className="productSample" style={theme(s)}>
       <div className="sampleRail">
@@ -175,13 +182,7 @@ function Sample({
             <div key={name} className="row">
               <span>{["10:00 AM", "12:30 PM", "2:00 PM"][i]}</span>
               <b className="grow">{name}</b>
-              <small>
-                {i
-                  ? [0, 24, 12][i] + " registered"
-                  : index === 0
-                    ? (extra ? "4" : "3") + " / 4 present"
-                    : "16 / 18 present"}
-              </small>
+              <small>{attendance(i)}</small>
               <em>
                 {i ? (
                   "Check in"
@@ -461,7 +462,7 @@ export function Landing() {
             Use this setup <ArrowRight />
           </a>
           <a href={demo} className="tryDemo">
-            Explore a demo workspace <ArrowUpRight />
+            Explore the Common Ground demo <ArrowUpRight />
           </a>
         </div>
         <p className="pilotNote">

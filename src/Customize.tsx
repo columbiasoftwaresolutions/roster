@@ -127,6 +127,7 @@ function DashboardPreview({ s }: { s: Settings }) {
           ) : (
             <small>No sessions scheduled for today.</small>
           )}
+          {schedule.length > 2 && <small>+{schedule.length - 2} more</small>}
         </div>
       )}
       {s.widgets.includes("Calendar") && (
@@ -233,7 +234,7 @@ export function Customize() {
       <small>
         <Eye /> Live preview ·{" "}
         {tab === "Dashboard"
-          ? "Admin overview"
+          ? "Admin overview · Compact"
           : tab === "Intake form"
             ? "Public signup"
             : "Public page"}
