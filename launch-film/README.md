@@ -1,8 +1,8 @@
 # Roster launch film
 
-Play **Roster.mp4** with sound. **Roster.jpg** is the poster. The 36-second master uses H.264 at 1920 × 1080, 60 frames per second and stereo AAC. It includes an original instrumental score and interface sounds. The MP4 metadata is at the front for progressive playback.
+Play **Roster.mp4** with sound. **Roster.jpg** is the poster. The 28-second master uses H.264 at 1920 × 1080, 60 frames per second and stereo AAC. It includes an original instrumental score and interface sounds. The MP4 metadata is at the front for progressive playback.
 
-Juniper Arts, the people and the report are fictional. The film condenses the Roster interface for legibility. The report shows 248 visits to 90-minute sessions, giving 372 contact hours. No app, API or database access is needed to render it.
+Juniper Arts, the people and the report are fictional. The film condenses the Roster interface for legibility. Sam sets up a workspace, publishes Clay Studio and copies its public link into an external message. Maya signs up, then Sam checks in three learners. The Excel export supplies attendance totals for a grant report. Three learners at a 90-minute class give 4.5 contact hours. No app, API or database access is needed to render it.
 
 ## Build
 
