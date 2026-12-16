@@ -94,14 +94,12 @@ app.use("/api", express.json({ limit: "2mb" }), async (req, res) => {
           secure,
         );
       } catch (error) {
-        return res
-          .status(error instanceof ZodError ? 400 : 500)
-          .json({
-            error:
-              error instanceof ZodError
-                ? "Check the required fields and use a password of at least 12 characters."
-                : "Account unavailable. Please try again.",
-          });
+        return res.status(error instanceof ZodError ? 400 : 500).json({
+          error:
+            error instanceof ZodError
+              ? "Check the required fields and use a password of at least 12 characters."
+              : "Account unavailable. Please try again.",
+        });
       }
     }
   }
@@ -127,7 +125,11 @@ app.use("/api", express.json({ limit: "2mb" }), async (req, res) => {
     store = legacy;
   }
   const token = digest(
-    req.headers.cookie?.match(/(?:^|; )roster=([a-f0-9]+)/)?.[1] || "",
+    req.headers.cookie?.match(
+      workspace
+        ? /(?:^|; )roster_workspace=([a-f0-9]+)/
+        : /(?:^|; )roster=([a-f0-9]+)/,
+    )?.[1] || "",
   );
   const role = demo
     ? "Admin"
@@ -165,7 +167,11 @@ app.use("/api", express.json({ limit: "2mb" }), async (req, res) => {
   }
   if (endpoint === "logout") {
     store.db.prepare("delete from logins where token=?").run(token);
-    return res.clearCookie("roster").json({});
+    return res
+      .clearCookie(workspace ? "roster_workspace" : "roster", {
+        path: workspace ? "/api/w/" + workspace : "/",
+      })
+      .json({});
   }
   const signup = endpoint === "signup" && req.body?.type === "signup";
   if (!signup && !role) return res.status(401).json({ error: "Sign in" });

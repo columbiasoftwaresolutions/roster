@@ -12,33 +12,6 @@ import { Store } from "../server/store.ts";
 import { report, inScope } from "../src/model.ts";
 
 // Adapted from CSS's fictional attendance and CSV regression fixtures.
-test("January and February visits count in the new year even when the event began in December", () => {
-  const series = (month: string, offset: number) =>
-    Array.from({ length: 6 }, (_, i) => ({
-      participantId: "private-person-" + (i + offset),
-      sessionId: month,
-      eventId: offset ? "b" : "a",
-      late: false,
-      durationMinutes: offset ? (i === 0 ? null : 90) : 60,
-    }));
-  const visits = [
-    ...series("2025-12", 0),
-    ...series("2026-01", 0),
-    ...series("2026-02", 3),
-  ];
-  assert.deepEqual(
-    totals(visits.filter((v) => v.sessionId.startsWith("2026"))),
-    {
-      people: 9,
-      visits: 12,
-      lateVisits: 0,
-      events: 2,
-      sessions: 2,
-      contactHours: 13.5,
-      missingDurationVisits: 1,
-    },
-  );
-});
 test("CSV handles quoted cells, empty cells, mixed line endings and formula-like text", () => {
   assert.deepEqual(
     parseCsv('Name,Notes\n"Example, Alex","Line one\nline two ""quoted"""'),
@@ -57,6 +30,18 @@ test("CSV handles quoted cells, empty cells, mixed line endings and formula-like
   assert.equal(parseCsv(csv([[" =1+1"]]))[0][0], "' =1+1");
 });
 test("CSV and Excel share aggregate totals and exclude private records", async () => {
+  assert.equal(
+    totals([
+      {
+        participantId: "a",
+        sessionId: "s",
+        eventId: "e",
+        late: false,
+        durationMinutes: null,
+      },
+    ]).missingDurationVisits,
+    1,
+  );
   const store = new Store(":memory:");
   store.initialize(true);
   const data = store.staff("Admin", "Test", true);

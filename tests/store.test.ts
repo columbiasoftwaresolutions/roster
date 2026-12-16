@@ -1,7 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Store, type Command } from "../server/store.ts";
-import { day, defaults, report, validSignature } from "../src/model.ts";
+import {
+  day,
+  defaults,
+  report,
+  validSignature,
+  rangeStart,
+} from "../src/model.ts";
 
 const person = {
   name: "Test Student",
@@ -190,6 +196,8 @@ test("settings use optimistic revisions and preserve answers on undo", () => {
   const { staff, admin, signup } = fixture();
   const settings = {
     ...defaults,
+    metrics: [2, 6],
+    range: "Last 7 days",
     fields: [
       {
         id: "zone",
@@ -203,6 +211,8 @@ test("settings use optimistic revisions and preserve answers on undo", () => {
     ],
   };
   admin({ type: "settings", settings, revision: 1 });
+  assert.deepEqual(staff().settings.metrics, [2, 6]);
+  assert.equal(rangeStart(staff().settings.range, "2026-01-02"), "2025-12-27");
   assert.throws(() => admin({ type: "settings", settings, revision: 1 }));
   admin({ type: "event", event });
   assert.throws(() => signup());
@@ -266,30 +276,72 @@ test("expired events and missing profiles fail, even through direct API requests
   );
 });
 
-import { snapshot } from "../server/backup.ts";
+import type { Response } from "express";
+import { Accounts } from "../server/accounts.ts";
+import { snapshotSite } from "../server/backup.ts";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-test("live backup restores records into a fresh database and excludes login sessions", () => {
+test("owner credentials survive backup without preserving active sessions", async () => {
   const d = mkdtempSync(tmpdir() + "/roster-backup-");
   try {
-    const store = new Store(d + "/roster.sqlite");
+    const accounts = new Accounts(d);
+    const password = crypto.randomUUID();
+    const registration = {
+      email: "staff@example.org",
+      password,
+      name: "Operator",
+      workspace: defaults,
+    };
+    let status = 200,
+      slug = "";
+    const res = {
+      status(value: number) {
+        status = value;
+        return this;
+      },
+      cookie() {},
+      json(value: { slug?: string }) {
+        if (value.slug) slug = value.slug;
+      },
+    } as unknown as Response;
+    await accounts.authenticate(registration, true, res, false);
+    assert.ok(slug);
+    const account = accounts.db.prepare("select verifier from owners").get();
+    assert.ok(account?.verifier instanceof Uint8Array);
+    assert.equal(Buffer.from(account.verifier).includes(password), false);
+    await accounts.authenticate(
+      { ...registration, email: "STAFF@example.org" },
+      true,
+      res,
+      false,
+    );
+    assert.equal(status, 409);
+    await accounts.authenticate(
+      { ...registration, password: crypto.randomUUID() },
+      false,
+      res,
+      false,
+    );
+    assert.equal(status, 401);
+    const store = new Store(accounts.file(slug));
     store.initialize(false);
     store.execute({ type: "person", person }, "Admin", "Test");
-    store.db.exec("INSERT INTO logins VALUES('test','Admin',99)");
-    snapshot(d + "/roster.sqlite", d + "/copy.sqlite");
+    assert.equal(store.all("SELECT * FROM logins").length, 1);
+    snapshotSite(d, d + "/copy");
     store.db.close();
-    snapshot(d + "/copy.sqlite", d + "/new.sqlite");
-    const restored = new Store(d + "/new.sqlite");
+    accounts.db.close();
+    snapshotSite(d + "/copy", d + "/restored");
+    const restoredAccounts = new Accounts(d + "/restored");
+    assert.equal(restoredAccounts.owner(slug)?.name, "Operator");
+    const restored = new Store(restoredAccounts.file(slug));
+    restoredAccounts.db.close();
     assert.equal(
       restored.staff("Admin", "Test", false).people[0].name,
       person.name,
     );
     assert.deepEqual(restored.all("SELECT * FROM logins"), []);
     restored.db.close();
-    assert.throws(
-      () => snapshot(d + "/copy.sqlite", d + "/roster.sqlite"),
-      /fresh destination/,
-    );
+    assert.throws(() => snapshotSite(d + "/copy", d), /fresh destination/);
   } finally {
     rmSync(d, { recursive: true, force: true });
   }

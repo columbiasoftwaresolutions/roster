@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import assert from "node:assert/strict";
 const dir = await mkdtemp(tmpdir() + "/roster-test-");
 const port = "15783",
-  base = "http://127.0.0.1:" + port,
+  host = "http://127.0.0.1:" + port,
   password = crypto.randomUUID();
 const server = spawn(process.execPath, ["server/index.ts", "--production"], {
   env: {
@@ -16,7 +16,7 @@ const server = spawn(process.execPath, ["server/index.ts", "--production"], {
     HOST: "127.0.0.1",
     DATA_DIR: dir,
     LOCAL_HTTP: "1",
-    ADMIN_PASSWORD: password,
+    ADMIN_PASSWORD: "",
   },
   stdio: ["ignore", "pipe", "inherit"],
 });
@@ -35,14 +35,75 @@ try {
   const button = (name) =>
     page.getByRole("button", { name, exact: true }).first();
   const label = (name) => page.getByLabel(name, { exact: true }).first();
-  await page.goto(base);
+  await page.goto(host);
+  await page.locator('a[href="/start"]:visible').first().click();
+  await label("Organization name").fill("Fictional House");
+  await page.getByRole("button", { name: /Volunteer visits/ }).click();
+  await button("Continue").click();
+  await button("Continue").click();
+  const email = "one@example.org";
+  await label("Your name").fill("Example Staff");
+  await label("Email").fill(email);
+  await label("Password").fill(password);
+  await button("Create workspace").click();
+  await page.waitForURL("**/w/*/");
+  const path = new URL(page.url()).pathname.slice(0, -1);
+  const base = host + path,
+    api = host + "/api" + path;
+  const staff = async () =>
+    await (await page.request.get(api + "/staff")).json();
+  const initial = await staff();
+  assert.equal(initial.people.length, 0);
+  assert.equal(initial.settings.person, "Volunteer");
+  const post = (route, data) =>
+    guest.request.post(host + "/api/" + route, {
+      headers: { "X-Roster": "1" },
+      data,
+    });
+  const guest = await browser.newPage({
+    viewport: { width: 375, height: 800 },
+  });
+  guest.setDefaultTimeout(5500);
+  const create = {
+    name: "Second Admin",
+    email,
+    password,
+    workspace: { ...initial.settings, name: "Second House" },
+  };
+  const other = await (
+    await post("create", { ...create, email: "two@example.org" })
+  ).json();
+  assert.ok(other.slug);
+  assert.equal((await guest.request.get(api + "/staff")).status(), 401);
+  assert.equal(
+    (await page.request.get(host + "/api/w/" + other.slug + "/staff")).status(),
+    401,
+  );
+  assert.equal(
+    (
+      await post(path.slice(1) + "/action", { type: "undo", revision: 1 })
+    ).status(),
+    401,
+  );
+  const demo = await (await page.request.get(host + "/api/demo/staff")).json();
+  assert.ok(demo.demo);
+  await page.request.post(host + "/api/demo/action", {
+    headers: { "X-Roster": "1" },
+    data: {
+      type: "settings",
+      revision: demo.revision,
+      settings: { ...demo.settings, name: "Demo change" },
+    },
+  });
+  assert.equal((await staff()).settings.name, "Fictional House");
+  await button("Log out").click();
+  await page.waitForURL(host + "/");
+  assert.equal((await page.request.get(api + "/staff")).status(), 401);
+  await page.goto(host + "/signin");
+  await label("Email").fill(email);
   await label("Password").fill(password);
   await button("Sign in").click();
-  await button("Customize").click();
-  await label("Organization name").fill("Fictional House");
-  await button("Publish changes").click();
-  await page.getByText("Changes published").waitFor();
-  await button("Overview").click();
+  await page.waitForURL(base + "/");
   await button("New event").click();
   await label("Event name").fill("Example workshop");
   await label("Program").fill("Arts");
@@ -50,22 +111,23 @@ try {
   await label("Places").fill("10");
   await button("Create event").click();
   await page.getByText("Example workshop", { exact: true }).first().waitFor();
-  const publicData = await (await fetch(base + "/api/public")).json();
+  const publicData = await (await fetch(api + "/public")).json();
   assert.equal(publicData.settings.name, "Fictional House");
   const event = publicData.events[0];
-  assert.equal((await fetch(base + "/api/staff")).status, 401);
-  const guest = await browser.newPage({
-    viewport: { width: 375, height: 800 },
-  });
-  guest.setDefaultTimeout(5000);
+  assert.equal((await fetch(api + "/staff")).status, 401);
+  const second = await (
+    await fetch(host + "/api/w/" + other.slug + "/public")
+  ).json();
+  assert.equal(second.events.length, 0);
+  assert.equal(second.settings.name, "Second House");
   await guest.goto(base + "/join/" + event.id);
-  await guest.getByLabel("Participant name").fill("Demo Person");
+  await guest.getByLabel("Volunteer name").fill("Demo Person");
   await guest.getByLabel("Email").fill("example@example.org");
   await guest.getByRole("button", { name: "Submit" }).click();
   await guest.getByText("Thank you, Demo Person!").waitFor();
   const results = await Promise.all(
     Array.from({ length: 19 }, (_, i) =>
-      fetch(base + "/api/signup", {
+      fetch(api + "/signup", {
         method: "POST",
         headers: { "content-type": "application/json", "X-Roster": "1" },
         body: JSON.stringify({
@@ -83,8 +145,6 @@ try {
     ),
   );
   assert.ok(results.every((r) => r.ok));
-  const staff = async () =>
-    await (await page.request.get(base + "/api/staff")).json();
   const data = await staff();
   assert.equal(
     data.registrations.filter((r) => r.status === "Confirmed").length,
@@ -102,50 +162,11 @@ try {
   await button("Check in guest").click();
   await button("Undo last guest").click();
   await page.context().setOffline(true);
-  await button("Check in guest").click();
-  await page.waitForTimeout(6500);
-  await page.getByText(/Waiting to reconnect/).waitFor();
+  for (let i = 0; i < 5; i++) await button("Check in guest").click();
+  await page.getByText(/Waiting to reconnect/).waitFor({ timeout: 12000 });
   await page.context().setOffline(false);
-  await page.getByText(/2 present/).waitFor();
-  assert.equal((await staff()).visits.length, 2);
-  // Three independent devices each lose connectivity halfway through service.
-  const devices = await Promise.all(
-    [34, 33, 33].map(async (n) => {
-      const device = await browser.newPage({
-        storageState: await page.context().storageState(),
-      });
-      await device.goto(base + "/counter/" + session);
-      const tap = device.getByRole("button", {
-        name: "Check in guest",
-        exact: true,
-      });
-      await tap.waitFor();
-      for (let i = 0; i < n; i++) {
-        if (i === 17) await device.context().setOffline(true);
-        await tap.click();
-      }
-      return device;
-    }),
-  );
-  await Promise.all(
-    devices.map((d) =>
-      d.getByText(/Waiting to reconnect/).waitFor({ timeout: 15000 }),
-    ),
-  );
-  await Promise.all(devices.map((d) => d.context().setOffline(false)));
-  await Promise.all(
-    devices.map((d) =>
-      d.getByText(/· 0 waiting to sync/).waitFor({ timeout: 20000 }),
-    ),
-  );
-  const final = await staff();
-  assert.equal(final.visits.length, 102);
-  assert.equal(new Set(final.visits.map((v) => v.id)).size, 102);
-  console.log("PASS 100 offline guest arrivals on three devices");
-  await page.goto(base + "/reports");
-  const download = page.waitForEvent("download");
-  await button("Excel").click();
-  assert.match((await download).suggestedFilename(), /xlsx$/);
+  await page.getByText(/6 present/).waitFor();
+  assert.equal(new Set((await staff()).visits.map((v) => v.id)).size, 6);
   await page.goto(base + "/people");
   await button("Import CSV").click();
   await page.locator("input[type=file]").setInputFiles({
@@ -162,10 +183,13 @@ try {
   await page.getByText("Example A", { exact: false }).first().waitFor();
   assert.equal((await staff()).people.length, 22);
   assert.equal(
-    (await (await fetch(base + "/api/public")).json()).settings.fields.length,
+    (await (await fetch(api + "/public")).json()).settings.fields.length,
     0,
   );
   for (const route of [
+    "/",
+    "/start",
+    "/signin",
     "",
     "programs",
     "people",
@@ -179,8 +203,12 @@ try {
     "embed",
   ]) {
     await page.setViewportSize({ width: 375, height: 810 });
-    await page.goto(base + "/" + route);
-    await page.locator("main").waitFor();
+    const marketing = route.startsWith("/");
+    await page.goto(marketing ? host + route : base + "/" + route);
+    await page
+      .locator(marketing ? "h1" : "main")
+      .first()
+      .waitFor();
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

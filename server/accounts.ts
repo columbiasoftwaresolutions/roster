@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import { existsSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import { randomBytes, scrypt, timingSafeEqual, createHash } from "node:crypto";
 import { z } from "zod";
 import { defaults, settings, label } from "../src/model.ts";
@@ -62,12 +62,17 @@ export function issue(
   res: Response,
   user: string,
   secure: boolean,
+  slug?: string,
 ) {
+  store.db.prepare("DELETE FROM logins WHERE expires<=?").run(Date.now());
   const token = random();
   store.db
     .prepare("insert into logins values(?,?,?)")
     .run(digest(token), user, Date.now() + 43200000);
-  res.cookie("roster", token, cookie(secure));
+  res.cookie(slug ? "roster_workspace" : "roster", token, {
+    ...cookie(secure),
+    path: slug ? "/api/w/" + slug : "/",
+  });
 }
 export class Accounts {
   directory: string;
@@ -105,11 +110,9 @@ export class Accounts {
       if (
         this.db.prepare("select 1 from owners where email=?").get(input.email)
       )
-        return res
-          .status(409)
-          .json({
-            error: "An account already uses this email. Sign in instead.",
-          });
+        return res.status(409).json({
+          error: "An account already uses this email. Sign in instead.",
+        });
       const prefix =
         onboarding.workspace.name
           .toLowerCase()
@@ -119,6 +122,7 @@ export class Accounts {
       slug = prefix + "-" + random().slice(0, 10);
       if (existsSync(this.file(slug))) throw Error("Workspace collision");
       const store = new Store(this.file(slug));
+      let registered = false;
       try {
         store.initialize(false, {
           ...defaults,
@@ -130,9 +134,13 @@ export class Accounts {
         this.db
           .prepare("insert into owners values(?,?,?,?,?)")
           .run(input.email, onboarding.name, slug, salt, verifier);
-        issue(store, res, "Admin", secure);
+        registered = true;
+        issue(store, res, "Admin", secure, slug);
       } finally {
         store.db.close();
+        if (!registered)
+          for (const suffix of ["", "-shm", "-wal"])
+            rmSync(this.file(slug) + suffix, { force: true });
       }
     } else {
       if (!current || !timingSafeEqual(verifier, current.verifier))
@@ -143,7 +151,7 @@ export class Accounts {
       if (!existsSync(this.file(slug))) throw Error("Workspace unavailable");
       const store = new Store(this.file(slug));
       try {
-        issue(store, res, "Admin", secure);
+        issue(store, res, "Admin", secure, slug);
       } finally {
         store.db.close();
       }

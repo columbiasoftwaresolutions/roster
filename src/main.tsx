@@ -59,7 +59,9 @@ function Settings() {
         <p>
           {data.demo
             ? "This local demo uses fictional data and opens without a password. Do not enter real information."
-            : "Admins manage the workspace. Facilitators can record attendance and see roster names. Set staff passwords on the server."}
+            : base.startsWith("/w/")
+              ? "Your account is the only administrator of this workspace. Keep your sign-in private. Only share your public page link with participants."
+              : "Admins manage the workspace. Facilitators can record attendance and see roster names. Set staff passwords on the server."}
         </p>
         <a className="button" href={apiBase + "/export"} download>
           Download workspace data
