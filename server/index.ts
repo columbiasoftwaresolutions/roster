@@ -202,7 +202,14 @@ if (prod) {
     server: {
       middlewareMode: true,
       fs: {
-        allow: ["src", "public", "node_modules", "index.html"],
+        allow: [
+          "src",
+          "public",
+          "node_modules",
+          "index.html",
+          "launch-film/Roster.mp4",
+          "launch-film/Roster.jpg",
+        ],
         deny: ["**/*.sqlite*", "**/.env*", "**/.git/**"],
       },
     },

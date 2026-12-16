@@ -644,3 +644,51 @@
     font-size: 12px;
   }
 }
+
+.filmLink {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--brand);
+  font-weight: 600;
+}
+.filmLink svg {
+  fill: currentColor;
+  width: 14px;
+}
+.filmLink:hover {
+  background: none;
+  text-decoration: underline;
+}
+.story .filmLink {
+  margin-top: 16px;
+}
+.filmPlayer {
+  width: min(1060px, 94vw);
+  max-height: 94dvh;
+  overflow: auto;
+}
+.filmPlayer video {
+  display: block;
+  width: 100%;
+  max-height: 80dvh;
+  aspect-ratio: 16/9;
+  background: #102721;
+}
+.filmPlayer > div {
+  padding: 10px 16px;
+}
+@media (max-width: 930px) {
+  .navItems {
+    margin: 0;
+    gap: 14px;
+  }
+  .marketingNav {
+    padding-inline: 18px;
+  }
+}
+@media (max-width: 790px) {
+  .navItems .filmLink {
+    display: none;
+  }
+}

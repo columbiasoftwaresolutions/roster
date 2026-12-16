@@ -1,6 +1,8 @@
 # Roster
 
-Run a free community program, take attendance and explain the numbers to a funder. A nonprofit owns one installation, its staff dashboard, public calendar and database.
+Run a free community program, take attendance and explain the numbers to a funder. Each nonprofit gets a staff dashboard, a public calendar and a separate database on the server.
+
+[Watch the 36-second product film](launch-film/Roster.mp4)
 
 ![Fictional community center dashboard with attendance totals and a session calendar](docs/overview.png)
 
@@ -15,11 +17,16 @@ npm ci
 npm run dev
 ```
 
-Open [the staff dashboard](http://127.0.0.1:5173) and [the public calendar](http://127.0.0.1:5173/join). With no admin password the local development server opens a fictional workspace without login. It saves changes in `data/demo.sqlite`. Set a fresh `DATA_DIR` to start another demo. Never expose the dev server to the internet.
+Open [Roster](http://127.0.0.1:5173). Choose one of two paths.
+
+- [Explore a demo](http://127.0.0.1:5173/demo/) with a fictional community center. Changes stay in a temporary browser-specific workspace on the server. It resets after an hour of inactivity, on restart or when demo capacity is reached.
+- [Create a workspace](http://127.0.0.1:5173/start). Pick a starting point, preview your brand, then create the owner account. Your organization starts empty. [Sign in again](http://127.0.0.1:5173/signin) with your email and password. The email is a login identifier. This version has no email verification or password recovery.
+
+Never expose the development server to the internet. For staging, use the built server and persistent storage as described in [Handoff](HANDOFF.md).
 
 ## Run your first session
 
-1. In **Customize**, pick a starting point for youth programs, classes, drop-in services or volunteer visits. Preview your logo, colors, type, terminology, public page and intake questions. Choose what appears on Overview. Publish when ready. **Undo last save** restores the previous settings and preserves answers.
+1. In **Customize**, pick a starting point for youth programs, classes, drop-in services or volunteer visits. Preview your logo, colors, type, terminology, public page and intake questions. Choose Professional or Illustrated, the dashboard sections, up to four metrics and their reporting period. Publish when ready. **Undo last save** restores the previous settings and preserves answers.
 2. In **People**, import a CSV from your spreadsheet. Map a full name, match existing fields or create staff-only fields. Check the sample values before saving. You can also start with an empty list.
 3. Use **Consent** to publish an agreement. A material revision requires everyone to sign again. For new events choose registration, staff-reviewed application or drop-in. Add weekly dates, a capacity and an optional agreement.
 4. In **Share & embed**, copy the public address, QR code or calendar embed. The embed opens registration in a separate tab. Use the event screen for link-only addresses. Anyone with that address can use it. Private and draft events are staff-only.
@@ -34,7 +41,7 @@ A public submission creates a separate profile to protect saved information. A p
 
 ## Development
 
-React and TypeScript run in the browser. Express serves the built app and a same-origin JSON API. A single Node process owns a SQLite database on persistent disk. The demo and staff deployment use separate files. Fonts are bundled locally. No analytics or third-party account is required.
+React and TypeScript run in the browser. Express serves the built app and a same-origin JSON API. A single Node process manages a directory of owners and one SQLite file per workspace on persistent disk. Demo data stays in memory. Fonts are bundled locally. No analytics or third-party account is required.
 
 - [Operations, access, backup and recovery](HANDOFF.md)
 - [Contribution guide](CONTRIBUTING.md)

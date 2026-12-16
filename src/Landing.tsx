@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import film from "../launch-film/Roster.mp4";
+import poster from "../launch-film/Roster.jpg";
 import {
   ArrowRight,
   ArrowLeft,
@@ -188,7 +190,16 @@ export function Landing() {
   const [index, set] = useState(0),
     [menu, toggle] = useState(false);
   const example = scenarios[index];
-  const [demo] = useState("/demo/");
+  const demo = "/demo/";
+  const player = useRef<HTMLDialogElement>(null);
+  function watch() {
+    toggle(false);
+    player.current?.showModal();
+    void player.current
+      ?.querySelector("video")
+      ?.play()
+      .catch(() => {});
+  }
   return (
     <div className="marketing">
       <div className="marketingNav">
@@ -203,6 +214,10 @@ export function Landing() {
               {v}
             </a>
           ))}
+          <button className="filmLink" onClick={watch}>
+            <Play />
+            Watch film
+          </button>
         </div>
         <div className="row">
           <a href="/signin">Sign in</a>
@@ -218,6 +233,34 @@ export function Landing() {
           </button>
         </div>
       </div>
+      <dialog
+        className="filmPlayer"
+        aria-label="Roster product film"
+        ref={player}
+        onClose={() => player.current?.querySelector("video")?.pause()}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) player.current?.close();
+        }}
+      >
+        <div className="between">
+          <b>Roster in 36 seconds</b>
+          <button
+            className="icon"
+            aria-label="Close video"
+            onClick={() => player.current?.close()}
+          >
+            <X />
+          </button>
+        </div>
+        <video
+          controls
+          playsInline
+          preload="none"
+          poster={poster}
+          src={film}
+          aria-label="A community arts program customizes its page, registers a participant, takes attendance and exports a report. Instrumental music only."
+        />
+      </dialog>
       <div className="intro">
         <div className="eyebrow">
           <i /> Free and open source for nonprofits
@@ -267,6 +310,10 @@ export function Landing() {
       </div>
       <section id="how" className="story">
         <h2>From first signup to funder report.</h2>
+        <button className="filmLink" onClick={watch}>
+          <Play />
+          Watch the 36-second film
+        </button>
         <div>
           {steps.map((step) => (
             <article key={step.title}>
