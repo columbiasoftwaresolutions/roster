@@ -652,8 +652,11 @@ function App() {
 import { Landing, Start } from "./Landing.tsx";
 const [, root, link] = workspacePath().split("/");
 createRoot(document.getElementById("root")!).render(
-  window.self !== window.top && root !== "embed" ? null : !base &&
-    root === "" ? (
+  window.self !== window.top && root !== "embed" ? (
+    <a target="_blank" rel="noopener" href={location.href}>
+      Open Roster in a new tab
+    </a>
+  ) : !base && root === "" ? (
     <Landing />
   ) : !base && ["start", "signin"].includes(root) ? (
     <Start signin={!browserDemo && root === "signin"} />

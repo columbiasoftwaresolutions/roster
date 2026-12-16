@@ -20,6 +20,8 @@ import {
   publicPath,
   embedPath,
   nextSession,
+  base,
+  sitePath,
   fmt,
   time,
   useApp,
@@ -783,28 +785,12 @@ export function Customize() {
     </form>
   );
 }
-const instructions = {
-  Squarespace:
-    "Add a Code block, choose HTML and paste the code. Leave Display Source off.",
-  Wix: "Choose Add Elements → Embed Code → Embed HTML. Enter the code, apply it and make the box tall enough to show the link.",
-  WordPress:
-    "Add a Custom HTML block and paste the code. If WordPress removes the calendar when you save, use the signup link instead.",
-  HTML: "Paste the code where the calendar should appear in the page body.",
-};
 export function Share() {
   const { data, modal } = useApp();
-  const [platform, choose] = useState<keyof typeof instructions>("HTML");
   const src = location.origin + embedPath;
   const upcoming = data.events.some(
     (e) => e.visibility === "Public" && nextSession(e),
   );
-  const url = location.origin + publicPath,
-    [qr, set] = useState("");
-  useEffect(() => {
-    QRCode.toDataURL(url, { width: 340 }).then(set);
-  }, []);
-  const embed = `<iframe title="Upcoming events" src="${src}" width="100%" height="640" style="border:0"></iframe>
-<a href="${url}" target="_blank" rel="noopener">Open registration in a new tab</a>`;
   return (
     <>
       <Title
@@ -815,7 +801,7 @@ export function Share() {
             : "Keep your website. Add a signup button or let visitors register right on the page."
         }
       />
-      {!upcoming && (
+      {!upcoming ? (
         <div className="panel stack">
           <h2>Your calendar is empty</h2>
           <p>
@@ -824,7 +810,60 @@ export function Share() {
           </p>
           <button onClick={() => modal(<EventForm />)}>Create an event</button>
         </div>
+      ) : (
+        <details className="panel">
+          <summary>
+            <b>Preview on an example website</b>
+          </summary>
+          <div className="stack">
+            <p>
+              {data.demo
+                ? "Try a signup here with fictional details."
+                : "Explore the form here. Submissions are disabled in this preview."}
+            </p>
+            <div className="hero">
+              <Landscape />
+              <div>
+                <b>Join us</b>
+                <p>Upcoming events</p>
+              </div>
+            </div>
+            <iframe
+              title="Upcoming events"
+              loading="lazy"
+              src={data.demo ? src : src + "?preview"}
+              width="100%"
+              height="640"
+              style={{ border: 0 }}
+            />
+            {data.demo && (
+              <a className="button" href={sitePath(base + "/people")}>
+                Check signups in People
+              </a>
+            )}
+          </div>
+        </details>
       )}
+      {data.demo ? (
+        <a className="button" href={publicPath} target="_blank" rel="noopener">
+          View practice page <ExternalLink />
+        </a>
+      ) : (
+        <ShareLinks src={src} />
+      )}
+    </>
+  );
+}
+function ShareLinks({ src }: { src: string }) {
+  const url = location.origin + publicPath,
+    [qr, set] = useState("");
+  useEffect(() => {
+    QRCode.toDataURL(url, { width: 340 }).then(set);
+  }, []);
+  const embed = `<iframe title="Upcoming events" src="${src}" width="100%" height="640" style="border:0"></iframe>
+<a href="${url}" target="_blank" rel="noopener">Open registration in a new tab</a>`;
+  return (
+    <>
       <div className="panel stack">
         <h2>Link a signup button</h2>
         <p>
@@ -841,46 +880,25 @@ export function Share() {
       </div>
       <div className="panel stack">
         <h2>Embed the calendar</h2>
-        <label>
-          Website builder
-          <select
-            value={platform}
-            onChange={(e) =>
-              choose(e.target.value as keyof typeof instructions)
-            }
-          >
-            {Object.keys(instructions).map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-        </label>
         <p>
-          {instructions[platform]} Keep the separate link in case the calendar
-          is blocked.
+          Paste the code in your page’s HTML. Keep the separate link for
+          visitors whose browsers block the calendar.
         </p>
+        <ul>
+          <li>
+            <b>Squarespace</b> · Use a Code block in HTML mode.
+          </li>
+          <li>
+            <b>Wix</b> · Choose Add Elements → Embed Code → Embed HTML. Resize
+            the box to show the link.
+          </li>
+          <li>
+            <b>WordPress</b> · Use a Custom HTML block. If the calendar
+            disappears after saving, use the signup button above.
+          </li>
+        </ul>
         <textarea aria-label="Website embed code" readOnly value={embed} />
         <CopyButton value={embed} label="Copy embed code" />
-        <details>
-          <summary>Preview on an example website</summary>
-          <p>Submissions here go to your roster and can take a place.</p>
-          <div className="hero">
-            <Landscape />
-            <div>
-              <b>{data.settings.name}</b>
-              <h2>Join us</h2>
-            </div>
-          </div>
-          <iframe
-            title="Upcoming events"
-            src={src}
-            width="100%"
-            height="640"
-            style={{ border: 0 }}
-          />
-          <a href={url} target="_blank" rel="noopener">
-            Open registration in a new tab
-          </a>
-        </details>
       </div>
       <div className="panel stack">
         <h2>QR code</h2>

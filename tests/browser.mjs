@@ -112,6 +112,12 @@ try {
   await label("Places").fill("10");
   await button("Create event").click();
   await page.waitForURL(base + "/share");
+  await page.getByText("Preview on an example website").click();
+  const preview = page.frameLocator("iframe");
+  await preview.getByText("Example workshop").click();
+  assert.ok(
+    await preview.getByRole("button", { name: "Preview only" }).isDisabled(),
+  );
   const snippet = await label("Website embed code").inputValue();
   assert.equal(
     (await fetch(base + "/settings/embed")).headers.get("x-frame-options"),
@@ -149,9 +155,10 @@ try {
   await frame.getByLabel("Email").fill("garden@example.org");
   await frame.getByRole("button", { name: "Submit" }).click();
   await frame.getByText("Thank you, Garden Visitor!").waitFor();
-  assert.ok((await staff()).people.some((p) => p.name === "Garden Visitor"));
+  const registered = await staff();
+  assert.ok(registered.people.some((p) => p.name === "Garden Visitor"));
   const results = await Promise.all(
-    Array.from({ length: 18 }, (_, i) =>
+    Array.from({ length: 20 - registered.registrations.length }, (_, i) =>
       fetch(api + "/signup", {
         method: "POST",
         headers: { "content-type": "application/json", "X-Roster": "1" },

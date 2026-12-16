@@ -60,12 +60,14 @@ app.use((req, res, next) => {
     /^(?:\/w\/[a-z0-9-]{1,64}|\/demo)?\/embed(?:\/[a-zA-Z0-9_-]+)?$/.test(
       req.path,
     );
-  if (!embed) res.set("X-Frame-Options", "DENY");
+  // The practice calendar depends on a same-site demo cookie.
+  const demo = embed && req.path.startsWith("/demo/");
+  if (!embed || demo) res.set("X-Frame-Options", demo ? "SAMEORIGIN" : "DENY");
   if (prod)
     res.set(
       "Content-Security-Policy",
       "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors " +
-        (embed ? "*" : "'none'"),
+        (demo ? "'self'" : embed ? "*" : "'none'"),
     );
   next();
 });

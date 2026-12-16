@@ -71,15 +71,13 @@ export function EventForm({
           )
         ) {
           modal(null);
-          if (
-            v.visibility === "Public" &&
-            dates.some((d) => d.date >= day()) &&
-            !data.events.some(
-              (e) => e.visibility === "Public" && nextSession(e),
-            )
-          )
-            go("/share");
-          else if (!editing) go("/programs");
+          if (!editing) {
+            const first =
+              !data.events.length &&
+              v.visibility === "Public" &&
+              dates.some((d) => d.date >= day());
+            go(first ? "/share" : "/programs");
+          }
         }
       }}
     >
