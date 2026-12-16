@@ -64,7 +64,9 @@ export const base =
   pathname().match(/^\/(?:w\/[a-z0-9-]+|demo|app)(?=\/|$)/)?.[0] || "";
 export const workspacePath = () => pathname().slice(base.length) || "/";
 export const apiBase = "/api" + (base === "/app" ? "" : base);
-export const publicPath = sitePath((base === "/app" ? "" : base) + "/join");
+const publicBase = base === "/app" ? "" : base;
+export const publicPath = sitePath(publicBase + "/join");
+export const embedPath = sitePath(publicBase + "/embed");
 export async function api(path: string, body?: unknown, global = false) {
   if (import.meta.env.MODE === "pages") {
     const { localApi } = await import("./browserDemo.ts");

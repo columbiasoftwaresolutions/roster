@@ -1,3 +1,4 @@
+import { EventForm } from "./Programs.tsx";
 import { Snapshot, Landscape } from "./Home.tsx";
 import { useState, useEffect } from "react";
 import {
@@ -16,9 +17,10 @@ import {
 } from "lucide-react";
 import QRCode from "qrcode";
 import {
-  base,
   publicPath,
-  browserDemo,
+  embedPath,
+  nextSession,
+  base,
   sitePath,
   fmt,
   time,
@@ -784,46 +786,118 @@ export function Customize() {
   );
 }
 export function Share() {
-  const url = location.origin + publicPath,
-    [qr, set] = useState("");
-  useEffect(() => {
-    QRCode.toDataURL(url, { width: 340 }).then(set);
-  }, []);
-  const embed =
-    '<iframe title="Upcoming events" src="' +
-    location.origin +
-    sitePath((base === "/app" ? "" : base) + "/embed") +
-    '" width="100%" height="640" style="border:0"></iframe>';
+  const { data, modal } = useApp();
+  const src = location.origin + embedPath;
+  const upcoming = data.events.some(
+    (e) => e.visibility === "Public" && nextSession(e),
+  );
   return (
     <>
       <Title
         title="Share & embed"
         sub={
-          browserDemo
-            ? "Practice only. These links preview your calendar in this browser. Install Roster on a server to share with other devices."
-            : "Connect your website to your live public calendar."
+          data.demo
+            ? "Practice only. Use fictional details in this browser. Sharing across devices needs a hosted workspace."
+            : "Keep your website. Add a signup button or let visitors register right on the page."
         }
       />
+      {!upcoming ? (
+        <div className="panel stack">
+          <h2>Your calendar is empty</h2>
+          <p>
+            Create an upcoming event with visibility set to Public so visitors
+            can find it.
+          </p>
+          <button onClick={() => modal(<EventForm />)}>Create an event</button>
+        </div>
+      ) : (
+        <details className="panel">
+          <summary>
+            <b>Preview on an example website</b>
+          </summary>
+          <div className="stack">
+            <p>
+              {data.demo
+                ? "Try a signup here with fictional details."
+                : "Explore the form here. Submissions are disabled in this preview."}
+            </p>
+            <div className="hero">
+              <Landscape />
+              <div>
+                <b>Join us</b>
+                <p>Upcoming events</p>
+              </div>
+            </div>
+            <iframe
+              title="Upcoming events"
+              loading="lazy"
+              src={data.demo ? src : src + "?preview"}
+              width="100%"
+              height="640"
+              style={{ border: 0 }}
+            />
+            {data.demo && (
+              <a className="button" href={sitePath(base + "/people")}>
+                Check signups in People
+              </a>
+            )}
+          </div>
+        </details>
+      )}
+      {data.demo ? (
+        <a className="button" href={publicPath} target="_blank" rel="noopener">
+          View practice page <ExternalLink />
+        </a>
+      ) : (
+        <ShareLinks src={src} />
+      )}
+    </>
+  );
+}
+function ShareLinks({ src }: { src: string }) {
+  const url = location.origin + publicPath,
+    [qr, set] = useState("");
+  useEffect(() => {
+    QRCode.toDataURL(url, { width: 340 }).then(set);
+  }, []);
+  const embed = `<iframe title="Upcoming events" src="${src}" width="100%" height="640" style="border:0"></iframe>
+<a href="${url}" target="_blank" rel="noopener">Open registration in a new tab</a>`;
+  return (
+    <>
       <div className="panel stack">
-        <h2>Public page</h2>
+        <h2>Link a signup button</h2>
         <p>
-          Only events marked Public appear here. For a link-only event, copy its
-          link from the event screen.
+          Copy this address into a “Sign up” button on your website. It opens
+          your branded calendar of public events.
         </p>
-        <input readOnly value={url} />
+        <input aria-label="Public signup link" readOnly value={url} />
         <div className="row wrap">
           <CopyButton value={url} />
-          <a className="button" target="_blank" href={url}>
+          <a className="button" target="_blank" rel="noopener" href={url}>
             View page <ExternalLink />
           </a>
         </div>
       </div>
       <div className="panel stack">
-        <h2>Website embed</h2>
+        <h2>Embed the calendar</h2>
         <p>
-          Paste this in a custom HTML block. Registration opens in a new tab.
+          Paste the code in your page’s HTML. Keep the separate link for
+          visitors whose browsers block the calendar.
         </p>
-        <textarea readOnly value={embed} />
+        <ul>
+          <li>
+            <b>Squarespace</b> · Use a Code block in HTML mode.
+          </li>
+          <li>
+            <b>Wix</b> · Choose Add Elements → Embed Code → Embed HTML. Resize
+            the box to show the link.
+          </li>
+          <li>
+            <b>WordPress</b> · Use a Custom HTML block. If the calendar
+            disappears after saving, use the signup button above.
+          </li>
+        </ul>
+        <textarea aria-label="Website embed code" readOnly value={embed} />
         <CopyButton value={embed} label="Copy embed code" />
       </div>
       <div className="panel stack">

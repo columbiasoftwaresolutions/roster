@@ -409,8 +409,8 @@ export function Home() {
         <div className="panel">
           <h2>Set up your first program</h2>
           <p>
-            Create an event to open registration, or bring in a list of people
-            you already work with.
+            Create a public event, then add signup to your website with a link
+            or an embedded calendar.
           </p>
           <div className="row wrap" style={{ marginTop: 18 }}>
             <button onClick={() => modal(<EventForm />)}>

@@ -1,4 +1,4 @@
-import { publicPath, browserDemo, sitePath, base } from "./ui.tsx";
+import { publicPath, embedPath, browserDemo, sitePath, base } from "./ui.tsx";
 import { useState, useEffect } from "react";
 import { type PublicData, day } from "./model.ts";
 import {
@@ -17,6 +17,10 @@ import {
   Empty,
 } from "./ui.tsx";
 export function Public({ link, embed }: { link?: string; embed: boolean }) {
+  const preview =
+    embed && new URLSearchParams(window.location.search).has("preview");
+  const suffix = preview ? "?preview" : "";
+  const calendar = embed ? embedPath : publicPath;
   const [data, set] = useState<PublicData>(),
     [error, fail] = useState(""),
     [p, update] = useState<Profile>(blank),
@@ -27,13 +31,13 @@ export function Public({ link, embed }: { link?: string; embed: boolean }) {
     [place, location] = useState(""),
     [date, choose] = useState("");
   useEffect(() => {
-    api("public?link=" + encodeURIComponent(link || ""))
+    api("public?link=" + encodeURIComponent(embed ? "" : link || ""))
       .then((d) => {
         set(d);
         document.title = d.settings.name;
       })
       .catch((e) => fail(e.message));
-  }, [link]);
+  }, [link, embed]);
   if (!data) return <p>{error || "Loading…"}</p>;
   const s = data.settings,
     e = data.events.find((x) => x.id === link),
@@ -49,19 +53,19 @@ export function Public({ link, embed }: { link?: string; embed: boolean }) {
   );
   return (
     <main className="public" style={theme(s)}>
-      {browserDemo && (
+      {(browserDemo || base === "/demo") && (
         <div className="between">
           <small>Practice only · Use fictional details</small>
-          <a className="button" href={sitePath(base + "/")}>
-            Dashboard
-          </a>
+          {!embed && browserDemo && (
+            <a className="button" href={sitePath(base + "/")}>
+              Dashboard
+            </a>
+          )}
         </div>
       )}
-      {!embed && (
-        <a href={publicPath}>
-          <Logo s={s} />
-        </a>
-      )}
+      <a href={calendar + suffix}>
+        {embed && link ? "← All events" : <Logo s={s} />}
+      </a>
       {link ? (
         !e ? (
           <Empty>Event unavailable.</Empty>
@@ -72,7 +76,7 @@ export function Public({ link, embed }: { link?: string; embed: boolean }) {
               Your {e.access === "Application" ? "application" : "signup"} for{" "}
               {e.title} was received. Contact {s.name} to confirm your place.
             </p>
-            <a className="button" href={publicPath}>
+            <a className="button" href={calendar + suffix}>
               Browse more events
             </a>
           </div>
@@ -81,6 +85,7 @@ export function Public({ link, embed }: { link?: string; embed: boolean }) {
             className="panel signup"
             onSubmit={async (ev) => {
               ev.preventDefault();
+              if (preview) return;
               wait(true);
               fail("");
               try {
@@ -140,8 +145,8 @@ export function Public({ link, embed }: { link?: string; embed: boolean }) {
                 <Fields s={s} p={p} update={update} signup />
                 {w && <ConsentFields w={w} />}
                 <Failure error={error} />
-                <button disabled={busy} className="primary">
-                  Submit
+                <button disabled={busy || preview} className="primary">
+                  {preview ? "Preview only" : "Submit"}
                 </button>
               </>
             )}
@@ -186,9 +191,7 @@ export function Public({ link, embed }: { link?: string; embed: boolean }) {
               <a
                 key={e.id}
                 className="panel card"
-                href={publicPath + "/" + e.id}
-                target={embed ? "_blank" : "_self"}
-                rel="noopener"
+                href={calendar + "/" + e.id + suffix}
               >
                 <Art event={e} />
                 <h3>{e.title}</h3>

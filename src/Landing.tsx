@@ -208,7 +208,7 @@ function Sample({
 const story = [
   [
     "Open registration",
-    "Share a signup page or embed your calendar on your site. Families can register and sign a waiver without making an account.",
+    "Share a signup page or let visitors sign up directly on your site. Families can register and sign a waiver without making an account.",
   ],
   [
     "Check people in",
@@ -619,7 +619,7 @@ export function Start({ signin = false }: { signin?: boolean }) {
               <p>
                 {browserDemo
                   ? "Try a program in this browser with fictional details. No account needed."
-                  : "Start with the kind of program you run most often. You can change these settings anytime."}
+                  : "Choose your program type, match your website and create an account. Then add your first event and connect signup to your site."}
               </p>
               <label>
                 Organization name
@@ -667,7 +667,10 @@ export function Start({ signin = false }: { signin?: boolean }) {
           ) : step === 2 ? (
             <>
               <h1>Make it yours.</h1>
-              <p>These choices apply to your dashboard and public page.</p>
+              <p>
+                Use your website’s logo and color on your dashboard and signup
+                form.
+              </p>
               <label>
                 Logo (optional)
                 <input
