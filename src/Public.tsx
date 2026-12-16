@@ -1,4 +1,4 @@
-import { publicPath, browserDemo, sitePath, base } from "./ui.tsx";
+import { publicPath, embedPath, browserDemo, sitePath, base } from "./ui.tsx";
 import { useState, useEffect } from "react";
 import { type PublicData, day } from "./model.ts";
 import {
@@ -17,6 +17,7 @@ import {
   Empty,
 } from "./ui.tsx";
 export function Public({ link, embed }: { link?: string; embed: boolean }) {
+  const calendar = embed ? embedPath : publicPath;
   const [data, set] = useState<PublicData>(),
     [error, fail] = useState(""),
     [p, update] = useState<Profile>(blank),
@@ -49,7 +50,7 @@ export function Public({ link, embed }: { link?: string; embed: boolean }) {
   );
   return (
     <main className="public" style={theme(s)}>
-      {browserDemo && (
+      {browserDemo && !embed && (
         <div className="between">
           <small>Practice only · Use fictional details</small>
           <a className="button" href={sitePath(base + "/")}>
@@ -57,11 +58,10 @@ export function Public({ link, embed }: { link?: string; embed: boolean }) {
           </a>
         </div>
       )}
-      {!embed && (
-        <a href={publicPath}>
-          <Logo s={s} />
-        </a>
-      )}
+      <a href={calendar}>
+        <Logo s={s} />
+      </a>
+      {embed && link && <a href={calendar}>← All events</a>}
       {link ? (
         !e ? (
           <Empty>Event unavailable.</Empty>
@@ -72,7 +72,7 @@ export function Public({ link, embed }: { link?: string; embed: boolean }) {
               Your {e.access === "Application" ? "application" : "signup"} for{" "}
               {e.title} was received. Contact {s.name} to confirm your place.
             </p>
-            <a className="button" href={publicPath}>
+            <a className="button" href={calendar}>
               Browse more events
             </a>
           </div>
@@ -183,13 +183,7 @@ export function Public({ link, embed }: { link?: string; embed: boolean }) {
           </div>
           <div className={s.layout === "Cards" ? "grid" : "stack"}>
             {shown.map((e) => (
-              <a
-                key={e.id}
-                className="panel card"
-                href={publicPath + "/" + e.id}
-                target={embed ? "_blank" : "_self"}
-                rel="noopener"
-              >
+              <a key={e.id} className="panel card" href={calendar + "/" + e.id}>
                 <Art event={e} />
                 <h3>{e.title}</h3>
                 <p>

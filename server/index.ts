@@ -56,12 +56,16 @@ setInterval(() => {
 app.use((req, res, next) => {
   res.set("Referrer-Policy", "no-referrer");
   res.set("X-Content-Type-Options", "nosniff");
-  if (!req.path.endsWith("/embed")) res.set("X-Frame-Options", "DENY");
+  const embed =
+    /^(?:\/w\/[a-z0-9-]{1,64}|\/demo)?\/embed(?:\/[a-zA-Z0-9_-]+)?$/.test(
+      req.path,
+    );
+  if (!embed) res.set("X-Frame-Options", "DENY");
   if (prod)
     res.set(
       "Content-Security-Policy",
       "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors " +
-        (req.path.endsWith("/embed") ? "*" : "'none'"),
+        (embed ? "*" : "'none'"),
     );
   next();
 });

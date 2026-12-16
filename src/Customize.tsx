@@ -16,10 +16,9 @@ import {
 } from "lucide-react";
 import QRCode from "qrcode";
 import {
-  base,
   publicPath,
+  embedPath,
   browserDemo,
-  sitePath,
   fmt,
   time,
   useApp,
@@ -792,8 +791,9 @@ export function Share() {
   const embed =
     '<iframe title="Upcoming events" src="' +
     location.origin +
-    sitePath((base === "/app" ? "" : base) + "/embed") +
-    '" width="100%" height="640" style="border:0"></iframe>';
+    embedPath +
+    '" width="100%" height="640" style="border:0"></iframe>' +
+    `\n<a href="${url}" target="_blank" rel="noopener">Open registration in a new tab</a>`;
   return (
     <>
       <Title
@@ -821,7 +821,9 @@ export function Share() {
       <div className="panel stack">
         <h2>Website embed</h2>
         <p>
-          Paste this in a custom HTML block. Registration opens in a new tab.
+          Paste this in a custom HTML block. Visitors can register right on your
+          site. Keep the link below the calendar for visitors who need a
+          separate tab.
         </p>
         <textarea readOnly value={embed} />
         <CopyButton value={embed} label="Copy embed code" />
