@@ -19,11 +19,12 @@ import {
   report,
   rangeStart,
   type Meeting,
+  type Settings,
 } from "./model.ts";
 import { Art, useApp, fmt, time, Empty } from "./ui.tsx";
 import { EventForm } from "./Programs.tsx";
 
-function Landscape() {
+export function Landscape() {
   return (
     <svg
       className="landscape"
@@ -98,10 +99,16 @@ function Landscape() {
     </svg>
   );
 }
-function Highlights() {
+export function Highlights({
+  settings,
+  preview = false,
+}: {
+  settings: Settings;
+  preview?: boolean;
+}) {
   const { data, go } = useApp(),
     today = day();
-  const { settings: s } = data;
+  const s = settings;
   const from = rangeStart(s.range, today);
   const { measures, records } = report(
     data,
@@ -127,18 +134,31 @@ function Highlights() {
           Plus,
         ][i];
         const counts = buckets.slice();
-        for (const r of metric.rows) {
+        // Unique people can attend in more than one interval.
+        const seen = new Set<string>();
+        for (const r of i === 0 ? measures[1].rows : metric.rows) {
           const index = Math.floor(
             (12 * (Date.parse(r.meeting.date) - Date.parse(from))) /
               (Date.parse(today) - Date.parse(from) + 86400000),
           );
+          if (i === 0) {
+            const key = index + ":" + r.person;
+            if (!r.person || seen.has(key)) continue;
+            seen.add(key);
+          }
           counts[index] += i === 8 ? r.count : i === 3 ? r.meeting.minutes : 1;
         }
         const max = Math.max(1, ...counts);
         return (
           <button
             key={i}
+            type="button"
+            disabled={preview}
             className="stat"
+            title={
+              metric.definition +
+              (i === 0 ? " Bars show unique people per interval." : "")
+            }
             onClick={() =>
               go("/reports/" + i + "?range=" + encodeURIComponent(s.range))
             }
@@ -149,7 +169,9 @@ function Highlights() {
               </span>
               {i === 8 ? s.count : metric.label}
             </div>
-            <strong>{records.length ? metric.value : "—"}</strong>
+            <strong>
+              {records.length ? metric.value.toLocaleString("en-US") : "—"}
+            </strong>
             <span>{s.range}</span>
             {s.experience === "Professional" &&
               records.length > 0 &&
@@ -197,6 +219,12 @@ export function Schedule({ items }: { items: Meeting[] }) {
               <small>
                 <Clock3 />
                 {time(m.time)} <span>·</span> {m.event.location}
+                <span className="mobileAttendance">
+                  ·{" "}
+                  {visits.length
+                    ? present + " / " + total + " present"
+                    : total + " registered"}
+                </span>
               </small>
             </div>
             <span className="peopleCount">
@@ -356,13 +384,19 @@ export function Home() {
             </h1>
             <div className="row">
               {admin ? (
-                <button
-                  className="primary"
-                  onClick={() => modal(<EventForm start={date} />)}
-                >
-                  <Plus />
-                  New event
-                </button>
+                <>
+                  <button onClick={() => go("/customize?tab=Dashboard")}>
+                    <SlidersHorizontal />
+                    Edit dashboard
+                  </button>
+                  <button
+                    className="primary"
+                    onClick={() => modal(<EventForm start={date} />)}
+                  >
+                    <Plus />
+                    New event
+                  </button>
+                </>
               ) : (
                 <button className="primary" onClick={() => go("/check-in")}>
                   Take attendance <ArrowRight />
@@ -390,8 +424,8 @@ export function Home() {
           </div>
         </div>
       )}
-      {admin && s.widgets.includes("Highlights") && <Highlights />}
-      <div className="columns">
+      {admin && s.widgets.includes("Highlights") && <Highlights settings={s} />}
+      <div className="columns homeSections">
         <div className="stack">
           {s.widgets.includes("Schedule") && (
             <div className="panel list">
@@ -426,7 +460,12 @@ export function Home() {
                   <div className="grow">
                     {h.summary}
                     <small>
-                      {h.actor} · {h.created.slice(0, 10)}
+                      {h.actor} ·{" "}
+                      {fmt(h.created.slice(0, 10), {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}
                     </small>
                   </div>
                 </div>
@@ -435,12 +474,11 @@ export function Home() {
           )}
         </div>
         <div className="stack">
-          {s.widgets.includes("Calendar") && (
-            <Calendar value={date} choose={set} />
-          )}
           {pending.length > 0 && (
-            <div className="panel list">
-              <h3>Needs attention</h3>
+            <div className="panel list attention">
+              <h3>
+                Needs attention <sup>{pending.length}</sup>
+              </h3>
               {[...new Set(pending.map((r) => r.event))].map((id) => (
                 <button
                   key={id}
@@ -450,14 +488,20 @@ export function Home() {
                   <span className="grow">
                     {data.events.find((e) => e.id === id)?.title}
                     <small>
-                      {pending.filter((r) => r.event === id).length} signups to
-                      review
+                      {pending.filter((r) => r.event === id).length}{" "}
+                      {pending.filter((r) => r.event === id).length === 1
+                        ? "signup"
+                        : "signups"}{" "}
+                      to review
                     </small>
                   </span>
                   <ArrowUpRight />
                 </button>
               ))}
             </div>
+          )}
+          {s.widgets.includes("Calendar") && (
+            <Calendar value={date} choose={set} />
           )}
         </div>
       </div>

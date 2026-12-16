@@ -1,4 +1,4 @@
-import { base, publicPath } from "./ui.tsx";
+import { Highlights, Landscape } from "./Home.tsx";
 import { useState, useEffect } from "react";
 import {
   Plus,
@@ -7,9 +7,21 @@ import {
   Download,
   Check,
   ArrowUp,
+  ArrowDown,
+  Eye,
+  X,
+  CalendarDays,
+  Clock3,
+  Activity,
+  LayoutDashboard,
+  Mountain,
 } from "lucide-react";
 import QRCode from "qrcode";
 import {
+  base,
+  publicPath,
+  fmt,
+  time,
   useApp,
   Title,
   Logo,
@@ -19,10 +31,24 @@ import {
   Fields,
   blank,
 } from "./ui.tsx";
-import { widgets, ranges, measuresList, type Settings } from "./model.ts";
+import {
+  day,
+  meetings,
+  report,
+  widgets,
+  ranges,
+  measuresList,
+  type Settings,
+} from "./model.ts";
+
+const definitions = report(
+  { events: [], people: [], visits: [] },
+  () => true,
+).measures.map((m) => m.definition);
 
 export const recipes = {
   "Youth program": {
+    metrics: [0, 1, 2, 3],
     person: "Student",
     people: "Students",
     session: "Class",
@@ -31,6 +57,7 @@ export const recipes = {
     kiosk: false,
   },
   Classes: {
+    metrics: [0, 6, 2, 3],
     person: "Learner",
     people: "Learners",
     session: "Lesson",
@@ -39,6 +66,7 @@ export const recipes = {
     kiosk: false,
   },
   "Drop-in service": {
+    metrics: [1, 4, 8, 2],
     person: "Guest",
     people: "Guests",
     session: "Visit",
@@ -47,6 +75,7 @@ export const recipes = {
     kiosk: true,
   },
   "Volunteer visits": {
+    metrics: [0, 6, 3, 2],
     person: "Volunteer",
     people: "Volunteers",
     session: "Shift",
@@ -55,6 +84,72 @@ export const recipes = {
     kiosk: true,
   },
 };
+function DashboardPreview({ s }: { s: Settings }) {
+  const { data } = useApp();
+  const today = day();
+  const schedule = meetings(data.events).filter((m) => m.date === today);
+  const pending = data.registrations.filter(
+    (r) => r.status === "Pending",
+  ).length;
+  return (
+    <div className="boardPreview stack">
+      <div className={s.experience === "Illustrated" ? "hero" : "between"}>
+        {s.experience === "Illustrated" && <Landscape />}
+        <div>
+          <h3>
+            {fmt(today, { weekday: "long", month: "long", day: "numeric" })}
+          </h3>
+          <small>{schedule.length} scheduled today</small>
+        </div>
+      </div>
+      {s.widgets.includes("Highlights") && <Highlights settings={s} preview />}
+      {pending > 0 && (
+        <div className="panel between">
+          <b>Needs attention</b>
+          <sup>{pending}</sup>
+        </div>
+      )}
+      {s.widgets.includes("Schedule") && (
+        <div className="panel stack">
+          <b className="row">
+            <Clock3 />
+            Today’s schedule
+          </b>
+          {schedule.length ? (
+            schedule.slice(0, 2).map((m) => (
+              <div className="between" key={m.id}>
+                <span className="grow">{m.event.title}</span>
+                <small>{time(m.time)}</small>
+              </div>
+            ))
+          ) : (
+            <small>No sessions scheduled for today.</small>
+          )}
+        </div>
+      )}
+      {s.widgets.includes("Calendar") && (
+        <div className="panel between">
+          <b className="row">
+            <CalendarDays />
+            Calendar
+          </b>
+          <small>{fmt(today, { month: "long", year: "numeric" })}</small>
+        </div>
+      )}
+      {s.widgets.includes("Recent activity") && (
+        <div className="panel stack">
+          <b className="row">
+            <Activity />
+            Recent activity
+          </b>
+          <small>{data.history[0]?.summary || "No activity yet"}</small>
+        </div>
+      )}
+      {!s.widgets.length && <p>All optional sections are hidden.</p>}
+    </div>
+  );
+}
+
 export function Customize() {
   const { data, save, toast, modal } = useApp();
   const [s, set] = useState(data.settings),
@@ -64,7 +159,16 @@ export function Customize() {
         : "Brand",
     ),
     [rev, revision] = useState(data.revision!);
-  const change = (patch: Partial<Settings>) => set({ ...s, ...patch });
+  const [publishing, setPublishing] = useState(false);
+  const dirty = JSON.stringify(s) !== JSON.stringify(data.settings);
+  const change = (patch: Partial<Settings>) =>
+    set((current) => ({ ...current, ...patch }));
+  const metricName = (i: number) => (i === 8 ? s.count : measuresList[i]);
+  const moveMetric = (i: number, j: number) => {
+    const metrics = [...s.metrics];
+    [metrics[i], metrics[j]] = [metrics[j], metrics[i]];
+    change({ metrics });
+  };
   const text = (
     key:
       | "name"
@@ -115,10 +219,58 @@ export function Customize() {
       location.reload();
     }
   };
+  const preview = (
+    <div className="preview stack" style={theme(s)}>
+      <small>
+        <Eye /> Live preview ·{" "}
+        {tab === "Dashboard"
+          ? "Admin overview"
+          : tab === "Intake form"
+            ? "Public signup"
+            : "Public page"}
+      </small>
+      {tab === "Dashboard" ? (
+        <DashboardPreview s={s} />
+      ) : (
+        <div className="panel stack">
+          <Logo s={s} />
+          {tab === "Intake form" ? (
+            <fieldset disabled className="stack">
+              <Fields s={s} p={blank} signup update={() => {}} />
+            </fieldset>
+          ) : (
+            <>
+              <div className="sample">
+                <h2>{s.welcome}</h2>
+                <p>{s.description}</p>
+                <span className="primary">
+                  Browse {s.programs.toLowerCase()}
+                </span>
+              </div>
+              <div className="row wrap">
+                <b>{s.programs}</b> · {s.people} · {s.session}
+              </div>
+
+              {tab === "Starting points" && (
+                <p>
+                  {s.person} · Guest counter {s.kiosk ? "on" : "off"} · Guardian{" "}
+                  {s.household ? "on" : "off"} · Waitlist{" "}
+                  {s.waitlist ? "on" : "off"}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
   return (
     <form
+      className="editor"
       onSubmit={async (e) => {
         e.preventDefault();
+        if (!dirty || publishing) return;
+        setPublishing(true);
         if (
           await save(
             { type: "settings", settings: s, revision: rev },
@@ -126,39 +278,82 @@ export function Customize() {
           )
         )
           revision(rev + 1);
+        setPublishing(false);
       }}
     >
-      <Title title="Customize" sub="Preview changes here before publishing.">
-        {data.canUndo && (
+      <header className="editorHeader">
+        <div>
+          <h1>Customize</h1>
+          <p role="status">
+            {dirty
+              ? "Unpublished changes"
+              : "Publish to update your workspace and public page."}
+          </p>
+        </div>
+        <div className="row editorActions">
           <button
             type="button"
-            onClick={() =>
-              modal(
-                <Confirm
-                  title="Restore previous settings?"
-                  detail="This also discards unsaved changes. Recorded answers stay intact."
-                  action={undo}
-                />,
-              )
-            }
+            className="showPreview"
+            onClick={() => modal(preview)}
           >
-            <Undo2 />
-            Undo last save
+            <Eye />
+            Preview
           </button>
-        )}
-        <button className="primary">
-          <Check />
-          Publish changes
-        </button>
-      </Title>
+          {dirty && (
+            <button
+              type="button"
+              disabled={publishing}
+              onClick={() =>
+                modal(
+                  <Confirm
+                    title="Discard unpublished changes?"
+                    detail="This resets every tab to the last published version."
+                    action={() => set(data.settings)}
+                  />,
+                )
+              }
+            >
+              Discard
+            </button>
+          )}
+          {data.canUndo && !dirty && (
+            <button
+              type="button"
+              onClick={() =>
+                modal(
+                  <Confirm
+                    title="Restore previous settings?"
+                    detail="This also discards unsaved changes. Recorded answers stay intact."
+                    action={undo}
+                  />,
+                )
+              }
+            >
+              <Undo2 />
+              Undo last save
+            </button>
+          )}
+          <button className="primary" disabled={!dirty || publishing}>
+            <Check />
+            Publish changes
+          </button>
+        </div>
+      </header>
       <div className="tabs">
         {["Brand", "Words", "Dashboard", "Intake form", "Starting points"].map(
           (t) => (
             <button
               type="button"
               key={t}
+              aria-pressed={t === tab}
               className={t === tab ? "active" : ""}
-              onClick={() => select(t)}
+              onClick={(e) => {
+                select(t);
+                e.currentTarget.scrollIntoView({
+                  block: "nearest",
+                  inline: "nearest",
+                });
+              }}
             >
               {t}
             </button>
@@ -261,9 +456,11 @@ export function Customize() {
                   <button
                     type="button"
                     key={v}
+                    aria-pressed={s.experience === v}
                     className={s.experience === v ? "active" : ""}
                     onClick={() => change({ experience: v })}
                   >
+                    {v === "Professional" ? <LayoutDashboard /> : <Mountain />}
                     {v}
                   </button>
                 ))}
@@ -281,37 +478,65 @@ export function Customize() {
                   ))}
                 </select>
               </label>
-              <h3>Highlight numbers</h3>
+              <div className="between">
+                <h3>Highlight numbers</h3>
+                <small>{s.metrics.length} of 4</small>
+              </div>
+              {!s.widgets.includes("Highlights") && (
+                <p>Turn on Highlights under Sections to show these numbers.</p>
+              )}
               {s.metrics.map((metric, i) => (
-                <div className="row" key={i}>
-                  <select
-                    className="grow"
-                    aria-label={"Metric " + (i + 1)}
-                    value={metric}
-                    onChange={(e) => {
-                      const next = [...s.metrics],
-                        value = Number(e.target.value),
-                        old = next.indexOf(value);
-                      if (old >= 0) next[old] = metric;
-                      next[i] = value;
-                      change({ metrics: next });
-                    }}
-                  >
-                    {measuresList.map((name, j) => (
-                      <option key={j} value={j}>
-                        {j === 8 ? s.count : name}
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    type="button"
-                    disabled={s.metrics.length === 1}
-                    onClick={() =>
-                      change({ metrics: s.metrics.filter((m) => m !== metric) })
-                    }
-                  >
-                    Remove
-                  </button>
+                <div className="metricChoice" key={i}>
+                  <div className="row">
+                    <select
+                      className="grow"
+                      aria-label={"Metric " + (i + 1)}
+                      value={metric}
+                      onChange={(e) => {
+                        const next = [...s.metrics],
+                          value = Number(e.target.value),
+                          old = next.indexOf(value);
+                        if (old >= 0) next[old] = metric;
+                        next[i] = value;
+                        change({ metrics: next });
+                      }}
+                    >
+                      {measuresList.map((name, j) => (
+                        <option key={j} value={j}>
+                          {j === 8 ? s.count : name}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      aria-label={"Move " + metricName(metric) + " up"}
+                      disabled={i === 0}
+                      onClick={() => moveMetric(i, i - 1)}
+                    >
+                      <ArrowUp />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={"Move " + metricName(metric) + " down"}
+                      disabled={i === s.metrics.length - 1}
+                      onClick={() => moveMetric(i, i + 1)}
+                    >
+                      <ArrowDown />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={"Remove " + metricName(metric)}
+                      disabled={s.metrics.length === 1}
+                      onClick={() =>
+                        change({
+                          metrics: s.metrics.filter((m) => m !== metric),
+                        })
+                      }
+                    >
+                      <X />
+                    </button>
+                  </div>
+                  <small>{definitions[metric]}</small>
                 </div>
               ))}
               {s.metrics.length < 4 && (
@@ -337,53 +562,62 @@ export function Customize() {
                 Choose the sections your team sees. Pending applications stay
                 visible.
               </p>
-              {widgets.map((w) => (
-                <label key={w} className="row">
-                  <input
-                    type="checkbox"
-                    checked={s.widgets.includes(w)}
-                    onChange={(e) =>
-                      change({
-                        widgets: e.target.checked
-                          ? [...s.widgets, w]
-                          : s.widgets.filter((x) => x !== w),
-                      })
-                    }
-                  />
-                  {w}
-                </label>
-              ))}
+              <div className="options">
+                {widgets.map((w) => (
+                  <label key={w} className="row">
+                    <input
+                      type="checkbox"
+                      checked={s.widgets.includes(w)}
+                      onChange={(e) =>
+                        change({
+                          widgets: e.target.checked
+                            ? [...s.widgets, w]
+                            : s.widgets.filter((x) => x !== w),
+                        })
+                      }
+                    />
+                    {w}
+                  </label>
+                ))}
+              </div>
               <h3>Program options</h3>
-              {(["kiosk", "waitlist", "household"] as const).map((k, i) => (
-                <label key={k} className="row">
-                  <input
-                    type="checkbox"
-                    checked={s[k]}
-                    onChange={(e) => change({ [k]: e.target.checked })}
-                  />
-                  {
-                    [
-                      "Anonymous guest counter",
-                      "Waitlists for full events",
-                      "Parent or guardian details",
-                    ][i]
-                  }
-                </label>
-              ))}
+              <div className="options">
+                {(["kiosk", "waitlist", "household"] as const).map((k, i) => (
+                  <label key={k} className="row">
+                    <input
+                      type="checkbox"
+                      checked={s[k]}
+                      onChange={(e) => change({ [k]: e.target.checked })}
+                    />
+                    {
+                      [
+                        "Anonymous guest counter",
+                        "Waitlists for full events",
+                        "Parent or guardian details",
+                      ][i]
+                    }
+                  </label>
+                ))}
+              </div>
             </>
           )}
           {tab === "Starting points" && (
             <>
               <h3>Choose a starting point</h3>
               <p>
-                Applies the labels and options below. Your brand, questions and
-                existing records stay the same.
+                Sets participant labels, dashboard metrics and program options.
+                Your brand, questions and existing records stay the same.
               </p>
               {Object.entries(recipes).map(([name, r]) => (
                 <button
                   key={name}
                   type="button"
                   className="card"
+                  aria-pressed={Object.entries(r).every(
+                    ([k, v]) =>
+                      JSON.stringify(s[k as keyof Settings]) ===
+                      JSON.stringify(v),
+                  )}
                   onClick={() => {
                     change(r);
                     toast("Previewing " + name);
@@ -392,11 +626,11 @@ export function Customize() {
                   <b>{name}</b>
                   <small>
                     {r.people} · {r.session} ·{" "}
-                    {r.kiosk
-                      ? "Guest counter on, waitlist off"
-                      : "Waitlist on, guest counter off"}{" "}
-                    · Guardian {r.household ? "on" : "off"}
+                    {r.kiosk ? "Guest counter on" : "Guest counter off"} ·
+                    Waitlist {r.waitlist ? "on" : "off"} · Guardian{" "}
+                    {r.household ? "on" : "off"}
                   </small>
+                  <small>{r.metrics.map(metricName).join(" · ")}</small>
                 </button>
               ))}
             </>
@@ -503,52 +737,7 @@ export function Customize() {
             </>
           )}
         </div>
-        <div className="preview stack" style={theme(s)}>
-          <small>Live preview</small>
-          {tab === "Dashboard" && (
-            <div className="panel stack">
-              <b>
-                {s.experience} · {s.range}
-              </b>
-              {s.widgets.includes("Highlights") &&
-                s.metrics.map((i) => (
-                  <div className="between" key={i}>
-                    {i === 8 ? s.count : measuresList[i]}
-                    <b>—</b>
-                  </div>
-                ))}
-            </div>
-          )}
-          <div className="panel stack">
-            <Logo s={s} />
-            {tab === "Intake form" ? (
-              <fieldset disabled className="stack">
-                <Fields s={s} p={blank} signup update={() => {}} />
-              </fieldset>
-            ) : (
-              <>
-                <div className="sample">
-                  <h2>{s.welcome}</h2>
-                  <p>{s.description}</p>
-                  <span className="primary">
-                    Browse {s.programs.toLowerCase()}
-                  </span>
-                </div>
-                <div className="row wrap">
-                  <b>{s.programs}</b> · {s.people} · {s.session}
-                </div>
-                <small>{s.widgets.join(" · ")}</small>
-                {tab === "Starting points" && (
-                  <p>
-                    {s.person} · Guest counter {s.kiosk ? "on" : "off"} ·
-                    Guardian {s.household ? "on" : "off"} · Waitlist{" "}
-                    {s.waitlist ? "on" : "off"}
-                  </p>
-                )}
-              </>
-            )}
-          </div>
-        </div>
+        <div className="desktopPreview">{preview}</div>
       </div>
     </form>
   );

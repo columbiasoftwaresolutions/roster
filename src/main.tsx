@@ -368,6 +368,7 @@ function Workspace({ path }: { path: string }) {
   }, [path, s.name]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") show(false);
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
         modal(<Find />);
@@ -380,7 +381,16 @@ function Workspace({ path }: { path: string }) {
     <div className={"app " + (open ? "open" : "")}>
       {open && <div className="scrim" onClick={() => show(false)} />}
       <aside>
-        <Logo s={s} />
+        <div className="between">
+          <Logo s={s} />
+          <button
+            className="mobile icon"
+            aria-label="Close menu"
+            onClick={() => show(false)}
+          >
+            <X />
+          </button>
+        </div>
         <nav>
           {nav.map((n, i) => (
             <React.Fragment key={n.path}>
@@ -444,12 +454,17 @@ function Workspace({ path }: { path: string }) {
           <button
             className="icon mobile"
             aria-label="Menu"
+            aria-expanded={open}
             onClick={() => show(true)}
           >
             <Menu />
           </button>
           <b className="grow">{current.label}</b>
-          <button className="search" onClick={() => modal(<Find />)}>
+          <button
+            aria-label="Search"
+            className="search"
+            onClick={() => modal(<Find />)}
+          >
             <Search />
             <span>Search</span>
             <kbd>⌘ K</kbd>

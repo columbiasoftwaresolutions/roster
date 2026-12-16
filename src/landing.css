@@ -692,3 +692,74 @@
     display: none;
   }
 }
+.samplePeople,
+.signupCol .mobile,
+.previewHint .mobile {
+  display: none;
+}
+.previewCol .sampleRail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.previewCol .samplePeople {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--wash);
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+.sampleBody .hero {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+}
+.sampleBody .hero > :is(strong, span) {
+  position: relative;
+}
+@media (max-width: 860px) {
+  .signupCol .mobile,
+  .previewHint .mobile {
+    display: flex;
+    min-height: 44px;
+  }
+  .previewHint {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .previewCol .sampleBody {
+    padding: 14px;
+  }
+  .signupCol select {
+    font-size: 16px;
+  }
+}
+@media (max-width: 710px) {
+  .sampleTabs button {
+    min-height: 44px;
+    font-size: 12px;
+  }
+  .marketingNav button.mobile {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .signupCol {
+    gap: 20px;
+    padding: 18px;
+  }
+  .signupCol form {
+    gap: 15px;
+  }
+  .signupCol form .swatch {
+    width: 36px;
+    height: 36px;
+  }
+  .signupCol form .row:has(.swatch) {
+    gap: 7px;
+  }
+}

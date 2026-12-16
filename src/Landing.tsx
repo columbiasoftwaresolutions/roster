@@ -17,7 +17,7 @@ import {
   Sprout,
   BookOpen,
   ChevronDown,
-  Clock3,
+  Eye,
   Plus,
   Menu,
   X,
@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { api, Failure, Logo, theme } from "./ui.tsx";
 import { defaults, measuresList, type Settings } from "./model.ts";
+import { Landscape } from "./Home.tsx";
 import { recipes } from "./Customize.tsx";
 import "./landing.css";
 
@@ -68,13 +69,12 @@ const palettes = [
   { primary: "#9e4428", secondary: "#ffece1" },
   { primary: "#292d32", secondary: "#e8eaed" },
 ];
-const starterMetrics: Record<string, number[]> = {
-  "Youth program": [0, 1, 2, 3],
-  Classes: [0, 6, 2, 3],
-  "Drop-in service": [1, 4, 8, 2],
-  "Volunteer visits": [0, 6, 3, 2],
-};
 function Sample({ s, index = 0 }: { s: Settings; index?: number }) {
+  const events = scenarios[index]?.events ?? [
+    "English conversation",
+    "Computer skills",
+    "Reading circle",
+  ];
   const stats = [
     "284",
     "1,248",
@@ -90,6 +90,7 @@ function Sample({ s, index = 0 }: { s: Settings; index?: number }) {
     <div className="productSample" style={theme(s)}>
       <div className="sampleRail">
         <Logo s={s} />
+        <span className="samplePeople">{s.people}</span>
         <div className="selectedNav">
           <LayoutDashboard />
           Overview
@@ -116,8 +117,11 @@ function Sample({ s, index = 0 }: { s: Settings; index?: number }) {
         </div>
       </div>
       <div className="sampleBody">
-        <div className="between">
-          <strong>Overview</strong>
+        <div className={s.experience === "Illustrated" ? "hero" : "between"}>
+          {s.experience === "Illustrated" && <Landscape />}
+          <strong>
+            {s.experience === "Illustrated" ? "Welcome!" : "Overview"}
+          </strong>
           <span className="sampleBtn">
             <Plus />
             New event
@@ -132,22 +136,24 @@ function Sample({ s, index = 0 }: { s: Settings; index?: number }) {
               <span>{m === 8 ? s.count : measuresList[m]}</span>
               <div className="between">
                 <b>{stats[m]}</b>
-                <svg viewBox="0 0 70 30" aria-hidden="true">
-                  {[10, 18, 12, 16, 25, 15, 22, 28, 18, 21, 30, 25].map(
-                    (v, j) => (
-                      <rect
-                        key={j}
-                        fill="var(--brand)"
-                        opacity={j === 11 ? 1 : 0.42}
-                        x={j * 6}
-                        y={30 - v + ((j + i * 2) % 5)}
-                        width="4"
-                        height={v}
-                        rx="1"
-                      />
-                    ),
-                  )}
-                </svg>
+                {s.experience === "Professional" && (
+                  <svg viewBox="0 0 70 30" aria-hidden="true">
+                    {[10, 18, 12, 16, 25, 15, 22, 28, 18, 21, 30, 25].map(
+                      (v, j) => (
+                        <rect
+                          key={j}
+                          fill="var(--brand)"
+                          opacity={j === 11 ? 1 : 0.42}
+                          x={j * 6}
+                          y={30 - v + ((j + i * 2) % 5)}
+                          width="4"
+                          height={v}
+                          rx="1"
+                        />
+                      ),
+                    )}
+                  </svg>
+                )}
               </div>
               <small>{s.range}</small>
             </div>
@@ -155,7 +161,7 @@ function Sample({ s, index = 0 }: { s: Settings; index?: number }) {
         </div>
         <div className="miniSchedule">
           <b>Today’s schedule</b>
-          {scenarios[index]?.events.map((name, i) => (
+          {events.map((name, i) => (
             <div key={name} className="row">
               <span>{["9:00 AM", "11:30 AM", "2:00 PM"][i]}</span>
               <b className="grow">{name}</b>
@@ -227,6 +233,7 @@ export function Landing() {
           <button
             className="icon mobile"
             aria-label="Navigation"
+            aria-expanded={menu}
             onClick={() => toggle(!menu)}
           >
             {menu ? <X /> : <Menu />}
@@ -379,7 +386,21 @@ export function Start({ signin = false }: { signin?: boolean }) {
   return (
     <div className="onboarding">
       <div className="signupCol">
-        <Wordmark />
+        <div className="between">
+          <Wordmark />
+          {!signin && (
+            <button
+              type="button"
+              className="mobile"
+              onClick={() =>
+                document.getElementById("sample")?.scrollIntoView()
+              }
+            >
+              <Eye />
+              Preview
+            </button>
+          )}
+        </div>
         <form
           key={step}
           onSubmit={async (e) => {
@@ -407,7 +428,10 @@ export function Start({ signin = false }: { signin?: boolean }) {
         >
           {!signin && (
             <div className="stepHead">
-              <span>Step {step} of 3</span>
+              <span>
+                Step {step} of 3 ·{" "}
+                {["Organization", "Branding", "Account"][step - 1]}
+              </span>
               <div>
                 {[1, 2, 3].map((i) => (
                   <i key={i} className={i <= step ? "done" : ""} />
@@ -418,7 +442,10 @@ export function Start({ signin = false }: { signin?: boolean }) {
           {step === 1 ? (
             <>
               <h1>Tell us about your organization</h1>
-              <p>Choose a starting point. You can change everything later.</p>
+              <p>
+                Choose a starting point, then set your brand and create an
+                account. You can change your setup later.
+              </p>
               <label>
                 Organization name
                 <input
@@ -442,7 +469,7 @@ export function Start({ signin = false }: { signin?: boolean }) {
                       aria-pressed={title === kind}
                       onClick={() => {
                         pick(title);
-                        change({ ...recipe, metrics: starterMetrics[title] });
+                        change(recipe);
                       }}
                     >
                       <Icon />
@@ -671,15 +698,24 @@ export function Start({ signin = false }: { signin?: boolean }) {
           </p>
         </form>
       </div>
-      <div className="previewCol" style={theme(s)}>
+      <div id="sample" className="previewCol" style={theme(s)}>
         <div>
           <div className="previewHint">
-            <Clock3 />
+            <Eye />
             {signin ? "Example workspace" : "Live preview · Sample data"}
+            {!signin && (
+              <button
+                type="button"
+                className="mobile link"
+                onClick={() => window.scrollTo(0, 0)}
+              >
+                Back to setup
+              </button>
+            )}
           </div>
           <Sample
             s={{ ...s, name: s.name.trim() || "Your organization" }}
-            index={Math.max(0, selected)}
+            index={selected}
           />
         </div>
       </div>

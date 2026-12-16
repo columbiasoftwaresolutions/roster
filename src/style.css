@@ -1168,3 +1168,333 @@ dialog::backdrop,
   grid-area: 2 / 2 / 4 / 3;
   align-self: center;
 }
+
+/* Dashboard and customization */
+.mobileAttendance,
+.showPreview {
+  display: none;
+}
+.attention sup {
+  color: #824514;
+  background: #ffeed4;
+}
+.attention .line {
+  padding-top: 8px;
+}
+.hero .row {
+  flex-wrap: wrap;
+}
+.hero button:not(.primary) {
+  color: #192823;
+}
+.stat {
+  overflow-wrap: anywhere;
+  align-self: stretch;
+}
+.stat .row {
+  max-width: 100%;
+}
+.editorHeader {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f8f9f7;
+  padding-block: 12px;
+  margin-top: -12px;
+}
+.editor .tabs {
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+}
+.editor .tabs button {
+  background: transparent;
+  color: #52645c;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  padding: 10px 12px 13px;
+}
+.editor .tabs .active {
+  border-color: var(--brand);
+  color: #192823;
+}
+.editor .tabs button:hover {
+  background: white;
+}
+.editor .tabs button:focus-visible {
+  outline-offset: -3px;
+}
+.editor .custom {
+  grid-template-columns: minmax(0, 1.22fr) minmax(350px, 1fr);
+  gap: clamp(18px, 3vw, 42px);
+}
+.editor .custom > .panel {
+  gap: 16px;
+}
+.editor h3:not(:first-child),
+.editor .panel > .between:has(h3) {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  margin-top: 6px;
+}
+.editor .card[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--ink);
+  border-color: var(--brand);
+}
+.editor .card[aria-pressed="true"] small {
+  color: inherit;
+}
+.editor .options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 4px 12px;
+}
+.editor .options label,
+.editor fieldset label.row {
+  min-height: 44px;
+  cursor: pointer;
+}
+.editor input[type="checkbox"] {
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+.editor .metricChoice .row {
+  gap: 6px;
+}
+.metricChoice button {
+  width: 40px;
+  min-height: 42px;
+  padding: 0;
+  flex: none;
+}
+.metricChoice small {
+  margin-top: 6px;
+}
+.editor select,
+.signupCol select {
+  appearance: none;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%2353655e' fill='none' stroke-width='1.6'/%3E%3C/svg%3E")
+    right 10px center no-repeat;
+  padding-right: 30px;
+}
+input[type="file"]::file-selector-button {
+  font: inherit;
+  font-weight: 550;
+  background: #edf3ef;
+  color: #214738;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 11px;
+  cursor: pointer;
+  margin-right: 10px;
+}
+.desktopPreview {
+  position: sticky;
+  top: 112px;
+  min-width: 0;
+}
+.preview {
+  overflow-wrap: anywhere;
+  gap: 12px;
+}
+.preview > small {
+  font-weight: 600;
+}
+.boardPreview {
+  gap: 10px;
+}
+.boardPreview .hero {
+  padding: 18px;
+}
+.boardPreview .hero small {
+  color: inherit;
+}
+.boardPreview .stats {
+  grid-template-columns: repeat(min(var(--n), 2), minmax(0, 1fr));
+  gap: 10px;
+}
+.boardPreview .stat {
+  opacity: 1;
+  position: relative;
+  padding: 14px;
+  gap: 5px;
+  grid-template-columns: 1fr auto;
+  pointer-events: none;
+}
+.boardPreview .stat .row {
+  font-size: 13px;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+.boardPreview .stat strong {
+  font-size: 23px;
+}
+.boardPreview .stat > span {
+  grid-column: 1/-1;
+  font-size: 11px;
+}
+.boardPreview .spark {
+  width: 46px;
+  max-width: 100%;
+}
+.boardPreview .panel {
+  padding: 15px;
+  gap: 10px;
+}
+.boardPreview .panel b {
+  font-size: 14px;
+}
+.boardPreview .panel svg {
+  color: var(--muted);
+}
+.boardPreview .panel small {
+  font-size: 12px;
+}
+@media (max-width: 1080px) {
+  aside:not(.open aside) {
+    visibility: hidden;
+  }
+  .top button,
+  aside .mobile,
+  nav button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .open aside {
+    max-width: 90vw;
+    width: 288px;
+  }
+}
+@media (max-width: 820px) {
+  .homeSections > .stack:not(:empty) {
+    display: contents;
+  }
+  .attention {
+    order: -1;
+  }
+  .editor .custom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desktopPreview {
+    display: none;
+  }
+  .showPreview {
+    display: flex;
+  }
+  .editor {
+    padding-bottom: 65px;
+    gap: 12px;
+  }
+  .editorHeader {
+    position: static;
+    padding-bottom: 0;
+  }
+  .editorActions {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    background: white;
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -4px 20px #19382909;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    justify-content: center;
+  }
+  .editorActions button {
+    min-height: 44px;
+  }
+  .app:has(.editor) ~ .toast {
+    bottom: 90px;
+  }
+  .editor .tabs {
+    flex-wrap: nowrap;
+    overflow: auto;
+    gap: 2px;
+  }
+  .editor .tabs button {
+    white-space: nowrap;
+    padding: 12px 10px;
+  }
+  .editor :is(input, select, button, textarea) {
+    scroll-margin-bottom: 90px;
+  }
+  .metricChoice button {
+    height: 44px;
+    width: 44px;
+  }
+  dialog:has(.preview) {
+    background: #f8f9f7;
+  }
+  dialog .preview > small {
+    padding-right: 35px;
+    min-height: 32px;
+  }
+}
+@media (max-width: 560px) {
+  .mobileAttendance {
+    display: inline;
+  }
+  .editorActions {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+  .editorActions button {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .editorActions .primary {
+    flex: 1;
+    max-width: 205px;
+  }
+  .editorActions button svg {
+    display: none;
+  }
+  .editor .pair button {
+    padding: 10px 6px;
+    font-size: 13px;
+    min-height: 44px;
+    gap: 5px;
+  }
+  .editor .options {
+    grid-template-columns: 1fr;
+  }
+  .overviewHeading button {
+    min-height: 44px;
+  }
+  .schedule .check {
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+  .top {
+    gap: 6px;
+    padding-inline: 8px 12px;
+  }
+  .boardPreview .stat {
+    padding: 10px;
+  }
+}
+@media (max-width: 380px) {
+  .editorActions button {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .editor .pair button svg {
+    display: none;
+  }
+  .metricChoice .row {
+    flex-wrap: wrap;
+  }
+  .metricChoice .grow {
+    flex-basis: 100%;
+  }
+  .overviewHeading button {
+    font-size: 13px;
+    padding-inline: 11px;
+  }
+  .boardPreview .stat .tile {
+    display: none;
+  }
+}
