@@ -2,7 +2,8 @@
 
 Run a free community program, take attendance and explain the numbers to a funder. Each nonprofit gets a staff dashboard, a public calendar and a separate database on the server.
 
-[Watch the 36-second product film](launch-film/Roster.mp4)
+![Roster landing page with an illustrated community garden](docs/landing.jpg)
+[Watch the 28-second product film](launch-film/Roster.mp4)
 
 ![Fictional community center dashboard with attendance totals and a session calendar](docs/overview.png)
 

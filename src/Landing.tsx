@@ -40,12 +40,11 @@ function Wordmark() {
 }
 const scenarios = [
   {
-    name: "Westside Arts",
+    name: "Eastside Garden",
     primary: "#11644f",
     secondary: "#e3f1ea",
-    events: ["Studio Foundations", "Open Print Workshop", "Youth Photography"],
-    type: "Youth program",
-    metrics: [0, 1, 2, 3],
+    events: ["Growing herbs", "Seed exchange", "Composting basics"],
+    type: "Classes",
   },
   {
     name: "Harbor Pantry",
@@ -53,7 +52,6 @@ const scenarios = [
     secondary: "#e4edff",
     events: ["Community Breakfast", "Produce Pickup", "Afternoon Pantry"],
     type: "Drop-in service",
-    metrics: [1, 4, 8, 6],
   },
   {
     name: "North Park Friends",
@@ -61,7 +59,6 @@ const scenarios = [
     secondary: "#f1e7f4",
     events: ["Park Cleanup", "Garden Crew", "Trail Maintenance"],
     type: "Volunteer visits",
-    metrics: [0, 6, 3, 2],
   },
 ] as const;
 const palettes = [
@@ -69,10 +66,18 @@ const palettes = [
   { primary: "#9e4428", secondary: "#ffece1" },
   { primary: "#292d32", secondary: "#e8eaed" },
 ];
-function Sample({ s, index = 0 }: { s: Settings; index?: number }) {
+function Sample({
+  s,
+  index,
+  extra = false,
+}: {
+  s: Settings;
+  index: number;
+  extra?: boolean;
+}) {
   const events = scenarios[index]?.events ?? [
-    "English conversation",
-    "Computer skills",
+    "Youth photography",
+    "After-school tutoring",
     "Reading circle",
   ];
   const stats = [
@@ -86,6 +91,7 @@ function Sample({ s, index = 0 }: { s: Settings; index?: number }) {
     "24",
     "1,580",
   ];
+  const illustrated = s.experience === "Illustrated";
   return (
     <div className="productSample" style={theme(s)}>
       <div className="sampleRail">
@@ -117,57 +123,75 @@ function Sample({ s, index = 0 }: { s: Settings; index?: number }) {
         </div>
       </div>
       <div className="sampleBody">
-        <div className={s.experience === "Illustrated" ? "hero" : "between"}>
-          {s.experience === "Illustrated" && <Landscape />}
-          <strong>
-            {s.experience === "Illustrated" ? "Welcome!" : "Overview"}
-          </strong>
+        <div className={illustrated ? "hero gardenHero" : "between"}>
+          {illustrated && <Landscape />}
+          <strong>Saturday, June 6</strong>
           <span className="sampleBtn">
             <Plus />
             New event
           </span>
         </div>
-        <div
-          className="miniStats"
-          style={{ "--num": s.metrics.length } as React.CSSProperties}
-        >
-          {s.metrics.map((m, i) => (
-            <div key={m}>
-              <span>{m === 8 ? s.count : measuresList[m]}</span>
-              <div className="between">
-                <b>{stats[m]}</b>
-                {s.experience === "Professional" && (
-                  <svg viewBox="0 0 70 30" aria-hidden="true">
-                    {[10, 18, 12, 16, 25, 15, 22, 28, 18, 21, 30, 25].map(
-                      (v, j) => (
-                        <rect
-                          key={j}
-                          fill="var(--brand)"
-                          opacity={j === 11 ? 1 : 0.42}
-                          x={j * 6}
-                          y={30 - v + ((j + i * 2) % 5)}
-                          width="4"
-                          height={v}
-                          rx="1"
-                        />
-                      ),
-                    )}
-                  </svg>
-                )}
-              </div>
+        <div className={illustrated ? "miniTiles" : "snapshot"}>
+          {!illustrated && (
+            <div className="between">
+              <b>Program snapshot</b>
               <small>{s.range}</small>
             </div>
-          ))}
+          )}
+          <div className="miniStats">
+            {s.metrics.map((m) => (
+              <div key={m}>
+                <span>{m === 8 ? s.count : measuresList[m]}</span>
+                <div className="between">
+                  <b>{stats[m]}</b>
+                  {!illustrated && (
+                    <svg viewBox="0 0 82 30" aria-hidden="true">
+                      {Array.from({ length: 14 }, (_, j) => {
+                        const height = 6 + ((j * (m + 5) + j * j + 3 * m) % 24);
+                        return (
+                          <rect
+                            key={j}
+                            fill="var(--brand)"
+                            opacity={j === 13 ? 1 : 0.5}
+                            x={j * 6}
+                            y={30 - height}
+                            width="4"
+                            height={height}
+                            rx="1"
+                          />
+                        );
+                      })}
+                    </svg>
+                  )}
+                </div>
+                {illustrated && <small>{s.range}</small>}
+              </div>
+            ))}
+          </div>
         </div>
         <div className="miniSchedule">
           <b>Today’s schedule</b>
           {events.map((name, i) => (
             <div key={name} className="row">
-              <span>{["9:00 AM", "11:30 AM", "2:00 PM"][i]}</span>
+              <span>{["10:00 AM", "12:30 PM", "2:00 PM"][i]}</span>
               <b className="grow">{name}</b>
-              <Users />
-              {[16, 24, 12][i]}
-              <em>{i ? "Check in" : "Completed"}</em>
+              <small>
+                {i
+                  ? [0, 24, 12][i] + " registered"
+                  : index === 0
+                    ? (extra ? "4" : "3") + " / 4 present"
+                    : "16 / 18 present"}
+              </small>
+              <em>
+                {i ? (
+                  "Check in"
+                ) : (
+                  <>
+                    <Check />
+                    Completed
+                  </>
+                )}
+              </em>
             </div>
           ))}
         </div>
@@ -182,26 +206,40 @@ const story = [
   ],
   [
     "Check people in",
-    "Tap a name as each neighbor arrives. Add walk-ins or count anonymous guests, even when the connection drops.",
+    "Tap a name as each neighbor arrives. Add walk-ins or use the guest counter, which also works offline.",
   ],
   [
     "Show what happened",
     "See who came back and how many hours they spent with you. Open any total to check the records behind it, then send the numbers to your funder.",
   ],
 ] as const;
-function DayInGarden() {
+function DayInGarden({
+  extra,
+  add,
+}: {
+  extra: boolean;
+  add: (value: boolean) => void;
+}) {
   const [stage, show] = useState(0);
-  const [extra, add] = useState(false);
+  const card = useRef<HTMLDivElement>(null);
+  function advance(next: number) {
+    show(next);
+    requestAnimationFrame(() => {
+      if (window.matchMedia("(max-width: 900px)").matches) {
+        card.current?.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
   const people = ["Jo Patel", "Nora Hamilton", "Eden Santos", "Lee Harper"];
   const present = extra ? 4 : 3;
   return (
     <section id="how" className="gardenStory">
       <div>
         <h2>A Saturday in the garden.</h2>
-        <p>See how a neighborhood garden runs a free workshop with Roster.</p>
+        <p>Follow Eastside Garden as it runs a free workshop for neighbors.</p>
         {story.map(([heading, body], i) => (
           <div key={heading} className="chapter">
-            <button onClick={() => show(i)} aria-expanded={stage === i}>
+            <button onClick={() => advance(i)} aria-expanded={stage === i}>
               <span>0{i + 1}</span>
               {heading}
               <ChevronDown />
@@ -210,7 +248,7 @@ function DayInGarden() {
           </div>
         ))}
       </div>
-      <div className="paperField">
+      <div className="paperField" ref={card}>
         <div className="workshop" key={stage}>
           <div className="between">
             <b>
@@ -228,7 +266,7 @@ function DayInGarden() {
                 Plant a kitchen garden in a window box. We’ll bring the pots,
                 herbs and soil.
               </p>
-              <button className="primary" onClick={() => show(1)}>
+              <button className="primary" onClick={() => advance(1)}>
                 See the check-in list <ArrowRight />
               </button>
             </>
@@ -258,7 +296,7 @@ function DayInGarden() {
                   </div>
                 ))}
               </div>
-              <button className="primary" onClick={() => show(2)}>
+              <button className="primary" onClick={() => advance(2)}>
                 View attendance report <ArrowRight />
               </button>
             </>
@@ -295,6 +333,7 @@ function DayInGarden() {
   );
 }
 export function Landing() {
+  const [extra, add] = useState(false);
   const [index, set] = useState(0),
     [menu, toggle] = useState(false);
   const example = scenarios[index];
@@ -309,7 +348,7 @@ export function Landing() {
       .catch(() => {});
   }
   return (
-    <div className="marketing">
+    <div id="top" className="marketing">
       <div className="gardenCover">
         <img
           className="gardenScene"
@@ -392,7 +431,7 @@ export function Landing() {
           <ChevronDown />
         </a>
       </div>
-      <DayInGarden />
+      <DayInGarden extra={extra} add={add} />
       <div className="exampleHeading">
         <h2>Make it your own.</h2>
         <p>Pick a program to see how the words, colors and numbers change.</p>
@@ -409,23 +448,35 @@ export function Landing() {
             </button>
           ))}
         </div>
-        <a href={demo} aria-label="Explore the interactive demo">
-          <Sample
-            index={index}
-            s={{
-              ...defaults,
-              ...recipes[example.type],
-              ...example,
-              metrics: [...example.metrics],
-            }}
-          />
-        </a>
+        <Sample
+          index={index}
+          extra={extra}
+          s={{ ...defaults, ...recipes[example.type], ...example }}
+        />
+        <div className="previewActions">
+          <a
+            href={"/start?program=" + encodeURIComponent(example.type)}
+            className="primary"
+          >
+            Use this setup <ArrowRight />
+          </a>
+          <a href={demo} className="tryDemo">
+            Explore a demo workspace <ArrowUpRight />
+          </a>
+        </div>
+        <p className="pilotNote">
+          Roster is in pilot. Please use fictional records. The demo resets
+          after an hour of inactivity.
+        </p>
       </div>
-      <a href="/demo/" className="tryDemo">
-        Try Roster with sample data <ArrowUpRight />
-      </a>
       <section id="faq" className="answers">
-        <h2>Common questions</h2>
+        <div>
+          <h2>Common questions</h2>
+          <p>
+            Free to self-host under the MIT license. Bring your records in by
+            CSV and download a copy whenever you need it.
+          </p>
+        </div>
         <div>
           {[
             [
@@ -455,22 +506,33 @@ export function Landing() {
           ))}
         </div>
       </section>
+      <div className="gardenClose">
+        <h2>What’s on your calendar?</h2>
+        <a href="/start" className="primary">
+          Create a workspace <ArrowRight />
+        </a>
+      </div>
       <footer>
         <Wordmark />
         <span>Built by Columbia Software Solutions</span>
-        <a href="/start">Create a workspace →</a>
+        <a href="#top">Back to top ↑</a>
       </footer>
     </div>
   );
 }
 export function Start({ signin = false }: { signin?: boolean }) {
+  const program = new URLSearchParams(location.search).get("program");
+  const sample = scenarios.find((item) => item.type === program);
+  const initial = sample?.type ?? "Youth program";
   const [step, move] = useState(signin ? 3 : 1),
     [s, set] = useState<Settings>({
       ...defaults,
       name: "",
-      ...recipes["Youth program"],
+      ...recipes[initial],
+      primary: sample?.primary ?? defaults.primary,
+      secondary: sample?.secondary ?? defaults.secondary,
     }),
-    [kind, pick] = useState("Youth program");
+    [kind, pick] = useState<string>(initial);
   const [error, fail] = useState(""),
     [busy, wait] = useState(false);
   const change = (v: Partial<Settings>) => set({ ...s, ...v });
@@ -594,6 +656,7 @@ export function Start({ signin = false }: { signin?: boolean }) {
                   accept="image/png,image/jpeg,image/webp"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
+                    e.target.value = "";
                     if (!file) return;
                     if (
                       file.size > 400000 ||

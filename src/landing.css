@@ -2,13 +2,14 @@
   justify-content: center;
   gap: 6px;
   width: fit-content;
-  background: #ffffff70;
+  background: #eaece2;
   border: 1px solid #ffffff8a;
-  border-radius: 12px;
+  border-radius: 30px;
   padding: 4px;
   margin: auto auto 24px;
 }
 .sampleTabs button {
+  border-radius: 24px;
   background: none;
   border: 0;
   font-size: 14px;
@@ -24,8 +25,8 @@
   border-radius: var(--radius);
   background: white;
   box-shadow:
-    0 24px 60px #092e2924,
-    0 0 0 6px #ffffff52;
+    0 12px 60px #21321f12,
+    0 0 0 1px #16282520;
   display: grid;
   grid-template-columns: 22% 1fr;
   min-width: 0;
@@ -34,10 +35,8 @@
   color: #24362f;
   position: relative;
 }
-.showcase .productSample {
-  margin-bottom: 0;
-}
 .sampleRail {
+  background: color-mix(in srgb, var(--wash) 25%, white);
   padding: 23px 14px;
   border-right: 1px solid #e6eae8;
   min-width: 0;
@@ -64,11 +63,12 @@
 }
 .sampleBody {
   padding: 25px 28px 34px;
-  background: #f8faf9;
+  container-type: inline-size;
   min-width: 0;
 }
 .sampleBody strong {
-  font-size: 25px;
+  font: 500 clamp(21px, 5cqw, 34px)/1.1 var(--display);
+  letter-spacing: -0.045em;
 }
 .sampleBtn {
   gap: 5px;
@@ -82,20 +82,36 @@
 .sampleBtn svg {
   width: 16px;
 }
+.sampleBody :is(.snapshot, .miniTiles) {
+  margin: 20px 0 28px;
+}
+.sampleBody .snapshot {
+  padding: 16px;
+}
 .miniStats {
   display: grid;
-  grid-template-columns: repeat(var(--num), 1fr);
-  gap: 12px;
-  margin: 20px 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.miniStats > div,
-.miniSchedule {
-  background: #fff;
-  border: 1px solid #e2e8e4;
-  border-radius: var(--radius);
-  padding: 16px;
-  min-width: 0;
+.miniStats > div {
   overflow-wrap: anywhere;
+  padding: 0 14px;
+}
+.snapshot .miniStats > div + div {
+  border-left: 1px solid #29483226;
+}
+.snapshot .miniStats > div:first-child {
+  padding-left: 0;
+}
+.snapshot .miniStats > div:last-child {
+  padding-right: 0;
+}
+.miniTiles .miniStats {
+  gap: 10px;
+}
+.miniTiles .miniStats > div {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #dce3df;
 }
 .miniStats span {
   font-size: 13px;
@@ -103,11 +119,12 @@
   font-weight: 550;
 }
 .miniStats b {
-  font-size: 27px;
+  font-size: clamp(22px, 4.2cqw, 30px);
   letter-spacing: -0.045em;
+  font-weight: 560;
 }
 .miniStats .between {
-  margin: 8px 0 2px;
+  margin-top: 5px;
 }
 .miniStats svg {
   width: 42%;
@@ -115,38 +132,95 @@
   min-width: 0;
   flex: 1;
 }
-.miniStats small {
-  font-size: 11px;
-}
-.miniSchedule {
-  padding: 20px;
-}
 .miniSchedule > b {
   display: block;
-  font-size: 16px;
-  padding-bottom: 12px;
+  font-size: 17px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #a2b0a7;
 }
 .miniSchedule .row {
-  border-top: 1px solid #e7ebe9;
-  padding: 13px 0;
-  gap: 10px;
-  font-size: 13px;
+  border-bottom: 1px solid #e7ebe9;
+  padding: 15px 0;
+  gap: 12px;
+  font-size: 14px;
 }
 .miniSchedule .row > span {
-  width: 15%;
-  color: #627069;
+  width: 72px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.miniSchedule .grow {
+  border-left: 3px solid var(--brand);
+  padding: 5px 0 5px 12px;
+}
+.miniSchedule .row:first-of-type .grow {
+  border-color: #c5d2ca;
 }
 .miniSchedule em {
-  min-width: 75px;
-  text-align: center;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  min-width: 94px;
   font-style: normal;
   font-weight: 600;
-  font-size: 11px;
-  background: var(--wash);
-  color: var(--ink);
-  padding: 6px 9px;
+  font-size: 12px;
+  border: 1px solid #dce3df;
+  padding: 6px;
   border-radius: 6px;
-  margin-left: 12px;
+}
+.miniSchedule .row:first-of-type em {
+  color: #156044;
+  border-color: transparent;
+}
+.miniSchedule em svg {
+  width: 14px;
+}
+@container (width < 610px) {
+  .miniStats {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 16px;
+  }
+  .snapshot .miniStats > div:nth-child(odd) {
+    padding-left: 0;
+    border-left: none;
+  }
+  .snapshot .miniStats > div:nth-child(even) {
+    padding-right: 0;
+  }
+  .miniSchedule .row em {
+    display: none;
+  }
+  .miniSchedule .row {
+    font-size: 13px;
+    gap: 8px;
+  }
+}
+@container (width < 410px) {
+  .miniSchedule .row > span {
+    width: 54px;
+    flex: none;
+    font-size: 11px;
+  }
+  .miniSchedule .grow {
+    padding-left: 7px;
+  }
+  .miniSchedule small {
+    font-size: 11px;
+    text-align: right;
+    max-width: 60px;
+  }
+  .sampleBody .snapshot {
+    padding: 12px;
+  }
+  .miniStats span {
+    font-size: 12px;
+  }
+  .sampleBtn {
+    font-size: 12px;
+    padding: 8px;
+    gap: 3px;
+  }
 }
 .answers {
   display: grid;
@@ -227,23 +301,8 @@
 .previewCol .productSample {
   display: block;
 }
-.previewCol .sampleRail {
-  padding: 13px 18px;
-}
-.previewCol .sampleRail > div:not(.logo) {
-  display: none;
-}
-.previewCol .sampleRail .logo {
-  padding: 0;
-}
 .previewCol .sampleBody {
   padding: 24px;
-}
-.previewCol .miniStats > div {
-  padding: 12px;
-}
-.previewCol .miniStats b {
-  font-size: 22px;
 }
 .stepHead {
   gap: 16px;
@@ -301,22 +360,36 @@
 .previewHint .mobile {
   display: none;
 }
-.previewCol .sampleRail {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+.productSample {
+  container-type: inline-size;
 }
-.previewCol .samplePeople {
-  display: block;
-  overflow-wrap: anywhere;
-  color: var(--ink);
-  background: var(--wash);
-  padding: 6px 10px;
-  border-radius: 9px;
-  font-weight: 600;
+@container (max-width: 760px) {
+  .sampleRail {
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sampleRail > div:not(.logo) {
+    display: none;
+  }
+  .sampleRail .logo {
+    padding: 0;
+  }
+  .samplePeople {
+    display: block;
+    overflow-wrap: anywhere;
+    color: var(--ink);
+    background: var(--wash);
+    padding: 6px 10px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 13px;
+  }
 }
 .sampleBody .hero {
+  min-height: 124px;
   display: flex;
   align-items: flex-start;
   flex-direction: column;
@@ -325,8 +398,9 @@
 }
 .sampleBody .hero > :is(strong, span) {
   position: relative;
+  max-width: 50%;
 }
-@media (max-width: 860px) {
+@media (max-width: 930px) {
   .signupCol .mobile,
   .previewHint .mobile {
     display: flex;
@@ -464,6 +538,12 @@
 }
 .marketingNav .primary {
   padding: 12px 20px;
+  color: var(--forest);
+  background: #fffdf4dc;
+}
+.marketingNav .primary:hover {
+  background: white;
+  color: var(--forest);
 }
 .navItems {
   gap: clamp(26px, 3vw, 56px);
@@ -691,27 +771,49 @@
 .showcase {
   padding: 30px 26px 0;
 }
-.productSample {
-  box-shadow:
-    0 12px 60px #21321f12,
-    0 0 0 1px #16282520;
-}
-.sampleTabs {
-  background: #eaece2;
-  border-radius: 30px;
-}
-.sampleTabs button {
-  border-radius: 24px;
-}
 .tryDemo {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   font-size: 16px;
-  margin: 38px auto;
+  margin: 0;
   font-weight: 600;
   width: fit-content;
+}
+.previewActions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px 28px;
+  flex-wrap: wrap;
+  margin: 38px auto 15px;
+}
+.previewActions .primary,
+.gardenClose .primary {
+  border-radius: 40px;
+  padding: 14px 22px;
+}
+.pilotNote {
+  font-size: 14px;
+  text-align: center;
+  color: #4d5d50;
+}
+.answers > div:first-child p {
+  max-width: 23em;
+  margin-top: 22px;
+}
+.gardenClose {
+  background: url("/garden.webp") center 42% / cover;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 22px;
+  padding: 6vw 6% 23vw;
+  text-align: center;
+}
+.gardenClose h2 {
+  font-size: min(4.2vw, 76px);
 }
 .answers {
   padding-block: 95px;
@@ -753,7 +855,7 @@
 }
 .signupCol :is(input, select) {
   border-radius: 8px;
-  background: #fffef8;
+  background-color: #fffef8;
   border-color: #c9cfc5;
 }
 .stepHead {
@@ -887,16 +989,6 @@
   .sampleRail > div {
     padding-inline: 6px;
   }
-  .miniStats > div {
-    padding: 10px;
-  }
-  .previewCol .miniStats {
-    grid-template-columns: 1fr 1fr;
-  }
-  .previewCol .miniSchedule .row span,
-  .previewCol .miniSchedule em {
-    display: none;
-  }
   .previewCol .sampleBody {
     padding: 16px;
   }
@@ -907,7 +999,7 @@
     gap: 5%;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 930px) {
   .onboarding {
     display: flex;
     flex-direction: column;
@@ -936,6 +1028,7 @@
   }
   .onboarding:not(.brandingStep) .signupCol > .between {
     position: absolute;
+    z-index: 1;
     top: 19px;
     left: 20px;
   }
@@ -953,9 +1046,6 @@
     margin-top: 38px;
     min-height: 0;
     padding: 45px 22px;
-  }
-  .sampleRail {
-    display: none;
   }
   .productSample {
     display: block;
@@ -1066,6 +1156,14 @@
   .exampleHeading p {
     font-size: 16px;
   }
+  .marketing .gardenClose h2 {
+    font-size: 36px;
+    max-width: 8em;
+  }
+  .gardenClose {
+    padding: 46px 6% 185px;
+    background-position: 50% 55%;
+  }
   .gardenStory,
   .answers {
     padding-block: 60px;
@@ -1080,29 +1178,8 @@
     font-size: 11px;
     padding: 7px;
   }
-  .miniStats {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin: 14px 0;
-  }
   .sampleBody {
     padding: 14px;
-  }
-  .sampleBody strong {
-    font-size: 21px;
-  }
-  .miniStats b {
-    font-size: 22px;
-  }
-  .miniStats span {
-    font-size: 12px;
-  }
-  .miniSchedule {
-    padding: 12px;
-  }
-  .miniSchedule .row span,
-  .miniSchedule .row em {
-    display: none;
   }
   .marketing footer {
     padding: 32px 6%;
